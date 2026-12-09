@@ -1,0 +1,1 @@
+[PASS] Known-Support Sumset & Minimax: GL_m+GL_m=Mat_m constructive decomposition (528 exhaustive m=2,3 + 81 large m=4..12), non-canonical L_22=0 support (valid=6/16=6), exhaustive q=2 trichotomy (all 8008/8,008 10-query sets fail, 11-set passes, k=1->6).

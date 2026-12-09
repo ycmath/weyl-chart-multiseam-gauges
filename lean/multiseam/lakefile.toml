@@ -1,0 +1,5 @@
+name = "multiseam"
+defaultTargets = ["MultiSeam"]
+
+[[lean_lib]]
+name = "MultiSeam"

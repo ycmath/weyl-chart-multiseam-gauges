@@ -1,0 +1,126 @@
+'MultiSeam.SumsetGL.xorFin_congr' does not depend on any axioms
+'MultiSeam.SumsetGL.xorFin_false' does not depend on any axioms
+'MultiSeam.SumsetGL.xorFin_xor' does not depend on any axioms
+'MultiSeam.SumsetGL.xorFin_and_left' does not depend on any axioms
+'MultiSeam.SumsetGL.xorFin_and_right' does not depend on any axioms
+'MultiSeam.SumsetGL.xorFin_swap' does not depend on any axioms
+'MultiSeam.SumsetGL.xorFin_delta_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.xorFin_delta_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.matMul_assoc' depends on axioms: [Quot.sound]
+'MultiSeam.SumsetGL.matMul_id_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.matMul_id_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.matMul_xor_left' depends on axioms: [Quot.sound]
+'MultiSeam.SumsetGL.matMul_xor_right' depends on axioms: [Quot.sound]
+'MultiSeam.SumsetGL.isInvertible_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.conj_GL_sumset_all_m' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.blockDiag_xor' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.blockDiag_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.blockDiag_idMat' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.blockDiag_invertible' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.diagRankMat_in_GL_sumset_all_m' depends on axioms: [propext, Quot.sound]
+'MultiSeam.SumsetGL.gl1_singleton_no_sumset' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.beqFin_self' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.beqFin_comm' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.beqFin_true_iff' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.idMat_eq_beqFin' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.findFin_some' does not depend on any axioms
+'MultiSeam.F2Gaussian.findFin_none' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.findPivot_some' does not depend on any axioms
+'MultiSeam.F2Gaussian.findPivot_none' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.xorFin_split_zero' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.xorFin_delta_beq_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.xorFin_delta_beq_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.transMat_invol' does not depend on any axioms
+'MultiSeam.F2Gaussian.transMat_id' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.transMat_mul' depends on axioms: [Quot.sound]
+'MultiSeam.F2Gaussian.isInvertible_trans' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.swapIdx_invol' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.swapIdx_eq_iff' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.swapIdx_a' depends on axioms: [propext]
+'MultiSeam.F2Gaussian.swapMat_left_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.swapMat_right_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.swapMat_sq' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.swapMat_invertible' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.elimColMat_left_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.elimColMat_sq' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.elimColMat_invertible' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.elimRowMat_invertible' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.elimRowMat_right_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.eq_diag1Block_of_cleared' depends on axioms: [Quot.sound]
+'MultiSeam.F2Gaussian.diag1Block_id' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.diag1Block_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.diag1Block_invertible' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.diag1Block_diagRankMat' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.gaussian_rank_factorization' depends on axioms: [propext, Quot.sound]
+'MultiSeam.F2Gaussian.all_mat_in_GL_sumset' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.pm1_xor' does not depend on any axioms
+'MultiSeam.Collapse.pm1_sq' does not depend on any axioms
+'MultiSeam.Collapse.pm1_inj' does not depend on any axioms
+'MultiSeam.Collapse.pm1_ne_zero' does not depend on any axioms
+'MultiSeam.Collapse.beqBool_self' does not depend on any axioms
+'MultiSeam.Collapse.beqBool_comm' does not depend on any axioms
+'MultiSeam.Collapse.beqBool_true_iff' does not depend on any axioms
+'MultiSeam.Collapse.bxor_assoc' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bxor_comm' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bxor_self' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bxor_zero' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.zero_bxor' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bxor_cancel_right' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bxor_eq_iff' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bxor_right_inj' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.bunit_self' does not depend on any axioms
+'MultiSeam.Collapse.bunit_ne' does not depend on any axioms
+'MultiSeam.Collapse.xorFin_congr' does not depend on any axioms
+'MultiSeam.Collapse.xorFin_false' does not depend on any axioms
+'MultiSeam.Collapse.xorFin_xor' does not depend on any axioms
+'MultiSeam.Collapse.xorFin_single' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.bdot_comm' does not depend on any axioms
+'MultiSeam.Collapse.bdot_xor_left' does not depend on any axioms
+'MultiSeam.Collapse.bdot_bunit_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.allFin_true_iff' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.allFin_congr' does not depend on any axioms
+'MultiSeam.Collapse.beqBV_true_iff' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.beqBV_self' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.beqBV_comm' does not depend on any axioms
+'MultiSeam.Collapse.beqBV_symm_eq' does not depend on any axioms
+'MultiSeam.Collapse.sumBV_congr' does not depend on any axioms
+'MultiSeam.Collapse.sumBV_zero' does not depend on any axioms
+'MultiSeam.Collapse.sumBV_add' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.sumBV_mul_left' depends on axioms: [propext]
+'MultiSeam.Collapse.sumBV_mul_right' depends on axioms: [propext]
+'MultiSeam.Collapse.sumBV_swap' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.sumBV_delta_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.sumBV_delta_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.matMulBV_assoc' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.matMulBV_id_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.matMulBV_id_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.matMulBV_smul_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.matMulBV_smul_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.transBV_invol' does not depend on any axioms
+'MultiSeam.Collapse.transBV_mul' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.smulMatBV_inj' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.phaseGate_unitary_left' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.phaseGate_unitary_right' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.phaseGate_trans' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.phaseGate_mul_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.phaseGate_inj' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.hadamardSet_symm' depends on axioms: [Quot.sound]
+'MultiSeam.Collapse.hadamardSet_sq_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.pow2_ne_zero' depends on axioms: [propext]
+'MultiSeam.Collapse.untied_pauli_seam_intertwine_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.untied_seam_gauge_action_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.s3_full_seam_non_power2_witness_q2' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.tied_pair_triple_unique_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.right_anchored_one_seam_peel_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.commutant_single_wire_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.pure_plus_all_wires_collapse_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.cz_hadamard_wire_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.cnotMat_symm' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.hadamard_wire_cz_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.outer_tied_two_seam_gauge_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Extras.execSeamWord_flipSign_all_q_m' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Extras.parity_kernel_obstruction_all_m' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Extras.mu_one_shift_fixed_collapse_all_q_t' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Extras.t_one_shift_fixed_collapse_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Extras.weylChart_phaseGate_right_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Extras.two_seam_right_action_all_q' depends on axioms: [propext, Quot.sound]
