@@ -2,6 +2,7 @@
 
 **Won Chul Yang** — Independent Researcher, Republic of Korea (`wcy0969@gmail.com`)  
 *Public edition v1.0 (2026) — Companion Release 17 of the Dual-Rail Carrier Program*  
+Concept DOI [10.5281/zenodo.25030085](https://doi.org/10.5281/zenodo.25030085)  
 *Companion PDF:* [`paper.pdf`](paper.pdf)
 
 ---
@@ -603,6 +604,7 @@ Three standalone standard-library Python scripts under [`verification/`](../veri
 
 Won Chul Yang developed the dual-rail carrier program, $T_0$ pointed-zero framework, negation geometry, socle-differential carry, twisted-tower class, and Weyl–Clifford atlas foundations cited across Companion Releases 2–16 [[1](#ref-yang2)–[11](#ref-yang16)]. The known-support sumset trichotomy, two-seam Bruhat and minimax characterization, nonlocal multi-seam index formulas, tied-library collapse theorems, core Lean 4 library, exact Python replays, and manuscript were developed collaboratively with AI assistance for proof engineering, verification, and editing, with the author taking responsibility for the manuscript. The work has not undergone independent human peer review. Correspondence may be sent to [`wcy0969@gmail.com`](mailto:wcy0969@gmail.com).
 
+Manuscript and artifacts, Concept DOI [10.5281/zenodo.25030085](https://doi.org/10.5281/zenodo.25030085).  
 Repository: [github.com/ycmath/weyl-chart-multiseam-gauges](https://github.com/ycmath/weyl-chart-multiseam-gauges)  
 Series hub: [github.com/ycmath/dual-rail-carrier-program](https://github.com/ycmath/dual-rail-carrier-program)
 
