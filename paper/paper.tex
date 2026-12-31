@@ -1,5 +1,5 @@
 % !TEX program = pdflatex
-% Public edition v1.0 (2026). Compile three times with pdfLaTeX.
+% Public edition v1.0.2 (2026). Compile three times with pdfLaTeX.
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -44,6 +44,7 @@
 \newtheorem{fact}[theorem]{Fact}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
 \numberwithin{equation}{section}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -80,7 +81,7 @@ and Tied-Library Nonlocal Gauge Collapse}
 \author{Won Chul Yang\\
 \small Independent Researcher, Republic of Korea\\
 \small\texttt{wcy0969@gmail.com}}
-\date{\small Public edition v1.0 (2026)\\[2pt]
+\date{\small Public edition v1.0.2 (2026)\\[2pt]
 \small Companion Release 17 of the Dual-Rail Carrier Program\\
 \small Concept DOI \doi{10.5281/zenodo.25030085}}
 
@@ -102,8 +103,9 @@ Second, for fixed two-seam skeletons $U_1\widetilde H_{S_1}U_2\widetilde H_{S_2}
 Bruhat double-coset strata in $\mathrm{O}^+(2q,\mathbb{F}_2)$, Weyl support codimensions, and
 non-surjective symplectic image counts follow in closed form. Matching adaptive and
 predetermined query bounds hold for all seam subsets $(S_1,S_2)$ and phase degrees $t\ge1$ when
-$U_2$ is unknown, alongside an amplitude-compression regime ($6<7<10$ at $q=2,t=2$) when
-$(U_1,U_2)$ are joint unknowns. Third, for untied $s$-seam factorizations, closed-form nonlocal
+$U_2$ is unknown under a known Pauli left gate, alongside an amplitude-compression regime
+($6<7<10$ for $S_1=\{0,1\}$, $S_2\in\{\{0\},\{1\}\}$ at $q=2,t=2$) when $(U_1,U_2)$ are joint
+unknowns. Third, for untied $s$-seam factorizations, closed-form nonlocal
 equivalence indices modulo local Pauli and monomial stabilizers include non-power-of-two Coxeter
 counts ($3,15,162$). Under tied library repetition without an external anchor, parity kernels,
 stabilizer shift equations, and multi-seam word peeling collapse all nonlocal and local gauges
@@ -183,7 +185,7 @@ For $t\ge1$, define the signed phase-translation group
  (U_{a,P})_{z,x}=\mathbf{1}_{z=x\oplus a}(-1)^{P(x)},
 \end{equation}
 so $G_1=\{\pm X_a Z_b:a,b\in V\}$ is the real signed Pauli group of order $2^{2q+1}$ and
-$G_2$ is the monomial subgroup of real Cliffords of order $2^{q+D_{2,q}}$. For any wire subset
+$G_2$ is the phase-translation subgroup of real Cliffords of order $2^{q+D_{2,q}}$. For any wire subset
 $S\subseteq\{0,\dots,q-1\}$ with complement $Z=\{0,\dots,q-1\}\setminus S$ and cardinality
 $\mu=|S|$, write $\widetilde H_S=\prod_{r\in S}(Z_{e_r}+X_{e_r})=2^{\mu/2}H_S$ for the unscaled
 partial Hadamard layer, where $H_S$ is unitary and symmetric ($H_S^2=I_N$) and $H_\emptyset=I_N$.
@@ -211,11 +213,12 @@ Recall the symplectic representation $\Phi:\mathrm{Cl}_q(\mathbb{R})\to\mathrm{O
 $C X_a Z_b C^{-1}=\pm X_{\alpha_C a\oplus\beta_C b}Z_{\gamma_C a\oplus\delta_C b}$ and written
 in $q\times q$ blocks as $\Phi(C)=\bigl(\begin{smallmatrix}\alpha_C&\beta_C\\\gamma_C&\delta_C\end{smallmatrix}\bigr)$
 acting on $\bigl(\begin{smallmatrix}a\\b\end{smallmatrix}\bigr)$ and preserving the split quadratic
-form $Q_{\mathrm{std}}(a,b)=\langle a,b\rangle_2$~\cite{Gross2006}. Let $\mathrm{Alt}_q(\mathbb{F}_2)$
+form $Q_{\mathrm{std}}(a,b)=\langle a,b\rangle_2$, which follows directly from
+$(X_a Z_b)^2=(-1)^{\langle a,b\rangle_2}I_N$. Let $\mathrm{Alt}_q(\mathbb{F}_2)$
 be the $\binom{q}{2}$-dimensional space of symmetric $q\times q$ matrices over $\mathbb{F}_2$
 with zero diagonal. The image of $G_2$ is the unipotent subgroup
 $N_-=\Phi(G_2)=\bigl\{\bigl(\begin{smallmatrix}I_q&0\\M&I_q\end{smallmatrix}\bigr):M\in\mathrm{Alt}_q(\mathbb{F}_2)\bigr\}$
-inside the maximal parabolic subgroup
+inside the stabilizer subgroup $P_Z<\mathrm{SO}^+(2q,\mathbb{F}_2)<\mathrm{O}^+(2q,\mathbb{F}_2)$ given by
 \begin{equation}\label{eq:parabolic}
  P_Z=\left\{\begin{pmatrix}L&0\\M L&L^{-\top}\end{pmatrix}:L\in\mathrm{GL}_q(\mathbb{F}_2),\ M\in\mathrm{Alt}_q(\mathbb{F}_2)\right\}
 \end{equation}
@@ -296,7 +299,34 @@ $C=C_S\oplus L_{22}^\top\in\mathrm{GL}_m(\mathbb{F}_2)$. Conversely, Fourier inv
 uniquely from any such chart.
 \end{proof}
 
+\begin{remark*}[Real Clifford characterization of $\mathcal{C}_{\mathrm{real}}(q,h,\mathcal{S})$]
+The chart family~\eqref{eq:known_supp_form} coincides with scaled real Clifford operators on
+$\mathcal{S}$. Setting $T=2^{-h/2}H^{\otimes q}W$, its entries on $\mathcal{S}$ are
+$T_{u,x}=2^{-m/2}(-1)^{S(u,x)\oplus\langle u,x\rangle_2}$. Since $\tilde u_1=\tilde x_1$ on
+$\mathcal{S}$, expanding $\langle u,x\rangle_2=u_0^\top A_R^{-1}\tilde x\oplus\tilde u^\top L\tilde x$
+absorbs $\tilde x_1^\top(A\oplus L_{21}^\top)\tilde u_2=\tilde u_1^\top(A\oplus L_{21}^\top)\tilde u_2$
+into a quadratic output phase in $\tilde u$, leaving an input phase in $\tilde x$, an output phase
+in $\tilde u$, and the bilinear Walsh term $\tilde x_2^\top C\tilde u_2$. Thus $T$ factors into
+invertible affine permutations, quadratic diagonal phases, and a partial Hadamard transform on the
+last $m$ wires preceded by $\tilde x_2\mapsto C^\top\tilde x_2$. Each factor normalizes the real
+Pauli group $G_1$, so $2^{-h/2}W\in\mathrm{Cl}_q(\mathbb{R})$. Conversely, if
+$2^{-h/2}W\in\mathrm{Cl}_q(\mathbb{R})$, then $T=2^{-h/2}H^{\otimes q}W$ has a balanced affine
+support $\mathcal{S}$ (Theorem~\ref{thm:bruhat}(iii)). Conjugating $Z_b$ by $T$ shifts rows across
+each output slice at fixed input, while conjugating $X_d$ yields a signed Pauli translating the
+output as the input shifts by $d$. These operations cover every direction of $\mathcal{S}$ while
+shifting the sign exponent by an affine function of $(u,x)$, fixing the uniform entry modulus
+$2^{-m/2}$ by unitarity and ensuring every first difference of the sign exponent on $\mathcal{S}$
+is affine. Its ANF degree on $\mathcal{S}$ is at most two, and adding the quadratic chirp
+$\langle u,x\rangle_2$ places $W$ inside $\mathcal{C}_{\mathrm{real}}(q,h,\mathcal{S})$.
+\end{remark*}
+
 \subsection{Constructive invertible sumset and minimax trichotomy}\label{sec:sumset_trichotomy}
+
+Existence of an invertible two-summand decomposition over any division ring (excluding $m=1$ over
+$\mathbb{F}_2$) is due to Zelinsky~\cite{Zelinsky1954}. Lemma~\ref{lem:gl_sumset} supplies an
+explicit constructive $\mathbb{F}_2$ Gaussian block decomposition, which is mechanized in core
+Lean~4 (Section~\ref{sec:kernel}) and drives the predetermined lower bound of
+Theorem~\ref{thm:trichotomy}.
 
 \begin{lemma}[Constructive invertible matrix sumset]\label{lem:gl_sumset}
 For every integer $m\ge2$ and every matrix $M\in\mathrm{Mat}_m(\mathbb{F}_2)$, there exist
@@ -365,8 +395,14 @@ Conversely, fixing the $D_{2,q+1}-1=D_{2,q}+q$ predetermined points $(\tilde x_1
 with $|(\tilde x_1,\tilde x_2)|\le2$ ($D_{2,q}$ probes, recovering $f$), $(0_{q-1},0,1)$ (recovering
 $g(1)$), and $(e_i,0,1)$ for $0\le i<q-1$ ($q-1$ probes, recovering $A$) reconstructs $\theta_0$.
 
-For (iii), assume $m\ge2$. Companion Release~16~\cite{Yang16} establishes the lower bound
-$Q_{\mathrm{adapt}}^*(q,k)\ge D_{2,2q-k}-1$. For the general adaptive upper bound over arbitrary
+For (iii), assume $m\ge2$ and write $D=D_{2,2q-k}$. By Lemma~\ref{lem:canon_supp}, the parameter
+space has cardinality
+$|\mathcal{C}_{\mathrm{real}}(q,h,\mathcal{S})|=2^{D-m^2}|\mathrm{GL}_m(\mathbb{F}_2)|
+=2^D\prod_{j=1}^m(1-2^{-j})$. Because $\prod_{j=2}^m(1-2^{-j})\ge1-\sum_{j=2}^m 2^{-j}>1/2$, we
+obtain $|\mathcal{C}_{\mathrm{real}}(q,h,\mathcal{S})|>2^D\cdot\frac{1}{2}\cdot\frac{1}{2}=2^{D-2}$.
+Each query on $\mathcal{S}$ returns one of two signs $\pm 2^{(h+k)/2}$, so any adaptive binary
+decision tree requires depth $Q_{\mathrm{adapt}}^*(q,k)\ge D-1$, recovering the bound
+of~\cite{Yang16} directly. For the general adaptive upper bound over arbitrary
 $\mathcal{S}$, query $(f,g,A)$ and rows $1,\dots,m-1$ of $C=C_S\oplus L_{22}^\top$ in
 $D_{2,q}+(D_{2,m}-1)+km+m(m-1)=D_{2,2q-k}-m$ predetermined probes (taking $\tilde x_2=e_r$,
 $\tilde u_2=e_c$ for $1\le r<m,1\le c\le m$, and subtracting the recovered values of $f,g$ and
@@ -497,17 +533,18 @@ whereas reversing the factors via $Z_{b_1}X_{a_1}=(-1)^{\langle a_1,b_1\rangle_2
 $\langle u,a_1\rangle_2$ by $\langle u\oplus b_1,a_1\rangle_2$. Consequently any known $U_1\in G_1$
 reduces to $I_N$ via output relabeling. Conversely, a known quadratic gate $U_1\in G_2\setminus G_1$
 couples dynamically with $M_2$ so that even the chart modulus $|K_W|$ varies with $U_2$. At $q=2$
-with $S_1=S_2=\{0,1\}$ and $U_1=\mathrm{CZ}_{0,1}$, taking $U_2=I_4$ gives $|K_W(u,x)|=2$
-everywhere while taking $U_2=\mathrm{CZ}_{0,1}$ gives $|K_W(u,x)|\in\{0,8\}$.
+with $S_1=S_2=\{0,1\}$, $U_1=\mathrm{CZ}_{0,1}$, and $U_3=I_4$, taking $U_2=I_4$ gives
+$|K_W(u,x)|=4$ everywhere because $\widetilde H_{\{0,1\}}^2=4I_4$, whereas taking
+$U_2=\mathrm{CZ}_{0,1}$ gives $|K_W(u,x)|\in\{0,8\}$.
 \end{remark}
 
-\subsection{Symplectic Bruhat cells and Weyl support codimension at $t=2$}\label{sec:bruhat}
+\subsection{Symplectic Bruhat cells and Weyl support codimension at \texorpdfstring{$t=2$}{t=2}}\label{sec:bruhat}
 
 \begin{theorem}[Symplectic Bruhat strata, codimensions, and full-seam image]\label{thm:bruhat}
 Let $W=U_1\widetilde H_{S_1}U_2\widetilde H_{S_2}U_3$ with $U_1,U_2,U_3\in G_2$ having quadratic
 polarization matrices $M_1,M_2,M_3\in\mathrm{Alt}_q(\mathbb{F}_2)$.
 \begin{enumerate}[label=(\roman*),font=\upshape,leftmargin=2.2em,itemsep=2pt,topsep=4pt]
-\item The parabolic double cosets $P_Z\backslash\mathrm{O}^+(2q,\mathbb{F}_2)/P_Z$ are in
+\item The double cosets $P_Z\backslash\mathrm{O}^+(2q,\mathbb{F}_2)/P_Z$ are in
 bijection with $r\in\{0,1,\dots,q\}$ via $g=\bigl(\begin{smallmatrix}\alpha&\beta\\\gamma&\delta\end{smallmatrix}\bigr)\mapsto\mathrm{rank}(\beta)$,
 represented by $H_{\{0,\dots,r-1\}}$ with exact sizes
 \begin{equation}\label{eq:bruhat_size}
@@ -527,7 +564,7 @@ those with $r\in[\alpha+\beta,\nu+\alpha+\beta]\cap(\alpha+\beta+2\mathbb{Z})$.
 \item For any scaled real Clifford operator $W$ ($W^\top W=2^h I_N$), the Weyl support
 codimension satisfies $k=q-\mathrm{rank}(\delta_W)$. For $W=U_1\widetilde H_{S_1}U_2\widetilde H_{S_2}U_3$,
 $\delta_W=M_1 B_0\oplus E_0$ equals $I_Z$ on $Z$ and factors on $(I,A,B)$ via the invertible
-upper-triangular matrix $R=\left(\begin{smallmatrix}I_I&0&0\\M^{(2)}_{AI}&I_A&M^{(2)}_{AB}\\0&0&I_B\end{smallmatrix}\right)$ as
+block matrix $R=\left(\begin{smallmatrix}I_I&0&0\\M^{(2)}_{AI}&I_A&M^{(2)}_{AB}\\0&0&I_B\end{smallmatrix}\right)$ as
 \begin{equation}\label{eq:delta_block}
  \tilde\delta_W R=\begin{pmatrix}
   I_I\oplus M^{(1)}_{II}M^{(2)}_{II} & M^{(1)}_{IA} & M^{(1)}_{II}M^{(2)}_{IB}\oplus M^{(1)}_{IB}\\
@@ -545,7 +582,7 @@ when $M_1=0$.
  \bigl|N_- H^{\otimes q} N_- H^{\otimes q} N_-\bigr|
  =\sum_{M_2\in\mathrm{Alt}_q(\mathbb{F}_2)}2^{2\binom{q}{2}-\binom{q-\mathrm{rank}(M_2)}{2}}
 \end{equation}
-(yielding $456<720=|\mathrm{O}^+(6,\mathbb{F}_2)|$ at $q=3$).
+(yielding $456<40{,}320=|\mathrm{O}^+(6,\mathbb{F}_2)|$ at $q=3$).
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -579,7 +616,12 @@ inverse $\bigl(\begin{smallmatrix}\beta_W^\top&\delta_W^\top\\\alpha_W^\top&\gam
 whence $T^{-1}Z_w T=\pm X_{\delta_W^\top w}Z_{\gamma_W^\top w}$. Each $w\in\ker(\delta_W^\top)$
 gives $Z_w T=\pm T Z_{\gamma_W^\top w}$, constraining $(-1)^{\langle w,u\rangle_2}=\pm(-1)^{\langle\gamma_W^\top w,x\rangle_2}$
 on all nonzero entries of $T$ and cutting out a balanced affine support of codimension
-$k=\dim\ker(\delta_W^\top)=q-\mathrm{rank}(\delta_W)$. On $Z$, $B_0$ vanishes and $E_0$ acts as
+$k=\dim\ker(\delta_W^\top)=q-\mathrm{rank}(\delta_W)$. Every entry of this affine slice is nonzero
+and both projections are balanced, because invertibility guarantees a nonzero entry in every column
+of $T$, while $T Z_b T^{-1}=\pm X_{\delta_W b}Z_{\beta_W b}$ transports that entry across the full
+coset of $\mathrm{im}(\delta_W)=(\ker\delta_W^\top)^\perp$. Furthermore, invertibility of
+$\Phi(T)^{-1}$ makes $w\mapsto\gamma_W^\top w$ injective on $\ker(\delta_W^\top)$, so the two
+support matrices share rank $k$. On $Z$-rows, $B_0$ vanishes and $E_0$ acts as
 $(M^{(2)}_{ZI},0,M^{(2)}_{ZB},I_Z)$, contributing $+\zeta$ to $\mathrm{rank}(\delta_W)$ and
 leaving $k=\mu_\cup-\mathrm{rank}(\tilde\delta_W)$. Right-multiplying $(M_1 B_0\oplus E_0)|_{IAB}$
 by $R$ yields~\eqref{eq:delta_block}. Taking $M_2=0$ yields $\mathrm{rank}(\tilde\delta_W R)=\nu+\mathrm{rank}(M^{(1)}_{A\cup B})$,
@@ -598,7 +640,8 @@ $2^{\binom{q-2s}{2}}$~\cite{Yang16}. Any shift $(M_1\oplus\Delta_1,M_3\oplus\Del
 $\Delta_1,\Delta_3$ in this kernel preserves $(\alpha_W,\beta_W,\delta_W)$ while shifting
 $\gamma_W$ by $\Delta_1\oplus\Delta_3$. Summing $2^{2\binom{q}{2}-\binom{q-2s}{2}}$ over
 $M_2\in\mathrm{Alt}_q(\mathbb{F}_2)$ gives~\eqref{eq:full_symp_img}, evaluating at $q=3$ to
-$1\cdot 8 + 7\cdot 64 = 456$.
+$1\cdot 8 + 7\cdot 64 = 456$, while~\eqref{eq:bruhat_size} gives
+$|\mathrm{O}^+(6,\mathbb{F}_2)|=2\cdot 2^6\cdot 7\cdot 3\cdot 15=40{,}320$.
 \end{proof}
 
 \subsection{Sharp interior and right-anchored query complexities}\label{sec:interior_queries}
@@ -651,9 +694,9 @@ signatures forces $|\mathcal{Q}\cap\mathcal{Q}_{\gamma_A,\gamma_B}|\ge(q-\alpha)
 for all $2^{\alpha+\beta}$ disjoint fibers.
 
 \emph{Adaptive upper bound.} Scan $\gamma_A\in\mathbb{F}_2^\alpha$ in order, probing the $2^\beta$
-vectors $((0_I,\gamma_A,\gamma_B,0_Z),0_q)$ until a nonzero entry appears (or skipping the
-$2^\alpha$-th $\gamma_A$ once $2^\alpha-1$ slices vanish, spending at most $(2^\alpha-1)2^\beta+2^\beta$
-queries). Using the discovered $a_{2,A}$ and a nonzero $\gamma_B^*$, issue the $q-\alpha$ shift
+vectors $((0_I,\gamma_A,\gamma_B,0_Z),0_q)$ for each candidate until a full block contains a
+nonzero entry (retaining all $2^\beta$ values of that block for Walsh inversion on $z=0_{q-\beta}$,
+spending at most $(2^\alpha-1)2^\beta+2^\beta$ queries). Using the discovered $a_{2,A}$ and a nonzero $\gamma_B^*$, issue the $q-\alpha$ shift
 probes (types~2--4) to recover $a_{2,I},a_{2,Z},a_{2,B}$. For the remaining $D_{t-1,q-\beta}-1$
 slices with $1\le|z|\le t-1$, query all $2^\beta$ probes in $\gamma_B$ to recover $R$ and
 $\widetilde P$ on $|z|\le t-1$, hence recovering $\widetilde P$ globally. On each of the
@@ -667,8 +710,8 @@ $\Gamma\in(\mathrm{RM}(t-1,q-\beta))^\beta$ and $R\in\mathrm{RM}(t,q-\beta)$, re
 the bijection $\hat R(u_I,x_A,x_Z)=R(u_I\oplus a_{2,I},x_A,x_Z)$ and
 $\hat\Gamma(u_I,x_A,x_Z)=\Gamma(u_I\oplus a_{2,I},x_A,x_Z)$. Set
 $\theta=(a_{2,I},a_{2,B},a_{2,Z},\hat R)\in\mathbb{F}_2^{M_\theta}$ ($M_\theta=q-\alpha+D_{t,q-\beta}$).
-Any adaptive ternary tree maintains nonempty candidate subsets $\mathcal{C}_{\gamma_A}\subseteq(\mathrm{RM}(t-1,q-\beta))^\beta$
-for $\gamma_A\in\mathbb{F}_2^\alpha$ and a nonempty affine subspace $A_\theta\subseteq\mathbb{F}_2^{M_\theta}$.
+Any adaptive ternary tree maintains candidate subsets $\mathcal{C}_{\gamma_A}\subseteq(\mathrm{RM}(t-1,q-\beta))^\beta$
+for $\gamma_A\in\mathbb{F}_2^\alpha$ (at least one nonempty) and a nonempty affine subspace $A_\theta\subseteq\mathbb{F}_2^{M_\theta}$.
 On query $(u,x)$ with $w_A=u_A\oplus x_A$, $w_B=u_B\oplus x_B$, and $z=(u_I,x_A,x_Z)$: if any
 nonempty $\mathcal{C}_{\gamma_A}$ contains $\hat\Gamma$ with $(\gamma_A,\hat\Gamma(z))\ne(w_A,w_B)$,
 the adversary answers $0$ and removes $\{\hat\Gamma\in\mathcal{C}_{w_A}:\hat\Gamma(z)=w_B\}$ while
@@ -678,7 +721,16 @@ $\pm 2^{\nu+\alpha+\beta}$ cutting $\dim A_\theta$ by at most $1$ ($Q_1$ steps).
 forces $Q_1\ge M_\theta$, at least $2^\beta$ zero-steps at each of the $2^\alpha-1$ eliminated
 $\gamma_A\ne\gamma_A^*$ (since constant vectors $c\in\mathbb{F}_2^\beta\subseteq(\mathrm{RM}(t-1,q-\beta))^\beta$
 are removed one by one), and $(2^\beta-1)D_{t-1,q-\beta}$ zero-steps at $\gamma_A^*$ by the
-multislice hidden-spike double-counting lemma~\cite{Yang16}.
+following double-counting argument (cf.~\cite{Yang16}). Let $\hat\Gamma^*$ denote the unique
+survivor in $\mathcal{C}_{\gamma_A^*}$. For each nonzero $c\in\mathbb{F}_2^\beta$, consider the
+competitors $\hat\Gamma^*\oplus fc$ with $0\ne f\in\mathrm{RM}(t-1,q-\beta)$. Forced sign steps
+agree across all surviving members of $\mathcal{C}_{\gamma_A^*}$ and eliminate none of these
+competitors. A zero-step at $(w_A,w_B,z)$ removes $\hat\Gamma^*\oplus fc$ if and only if
+$w_A=\gamma_A^*$, $w_B=\hat\Gamma^*(z)\oplus c$, and $f(z)=1$. Eliminating every nonzero
+$f\in\mathrm{RM}(t-1,q-\beta)$ therefore forces the evaluation map on the query set for $c$ to be
+injective on $\mathrm{RM}(t-1,q-\beta)$, requiring at least $D_{t-1,q-\beta}$ queries per $c\ne0_\beta$.
+Since $w_B=\hat\Gamma^*(z)\oplus c$ makes these $2^\beta-1$ query sets pairwise disjoint, at least
+$(2^\beta-1)D_{t-1,q-\beta}$ zero-steps occur at $\gamma_A^*$.
 \end{proof}
 
 \begin{theorem}[Right-anchored quotient, exact regimes, and amplitude compression]\label{thm:right_anchored}
@@ -695,11 +747,13 @@ support ($K_W(u,x)\in\{\pm2\}$) and exact minimax query complexity
 \begin{equation}\label{eq:singlewire_t2}
  Q_{\mathrm{adapt}}^*(q;\{r\},\{r\};2)=Q_{\mathrm{nonadapt}}^*(q;\{r\},\{r\};2)=D_{2,q}+2q-1.
 \end{equation}
-\item When $t=2$ and $\mu_1\ge2$, multi-valued amplitudes $|K_W(u,x)|$ enable adaptive ternary
-compression strictly below $\log_2 N_{\mathrm{ops}}$. At $q=2,t=2,S_1=\{0,1\},S_2=\{0\}$,
-the $N_{\mathrm{ops}}=128$ distinct operators ($\log_2 N_{\mathrm{ops}}=7$) have exact minimax
-adaptive depth $Q_{\mathrm{adapt}}^*=6$ over $\{-4,0,+4\}$ and minimal predetermined probe count
-$Q_{\mathrm{nonadapt}}^*=10$.
+\item Adaptive ternary compression strictly below $\log_2 N_{\mathrm{ops}}$ occurs for specific
+quadratic seam geometries while failing for others with $\mu_1\ge2$ and multi-valued $|K_W|$.
+Specifically, at $q=2$, $t=2$, and $S_1=\{0,1\}$, every second seam $S_2\subseteq\{0,1\}$ yields
+$N_{\mathrm{ops}}=128$ distinct operators ($\log_2 N_{\mathrm{ops}}=7$), with exact minimax
+complexities $(Q_{\mathrm{adapt}}^*,Q_{\mathrm{nonadapt}}^*)=(6,10)$ over $\{-4,0,4\}$ for
+$S_2\in\{\{0\},\{1\}\}$, contrasted with $(7,12)$ over $\{-8,-4,0,4,8\}$ for $S_2=\{0,1\}$ and
+$(7,16)$ over $\{-4,-2,0,2,4\}$ for $S_2=\emptyset$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -735,8 +789,12 @@ and determine $c_1$. Third, issue $q$ probes at $(1,0_Z,0,x_Z)$ for
 $x_Z\in\{0_Z\}\cup\{e_j:j\in Z\}$ to isolate $d_0\oplus\langle d_1,x_Z\rangle_2$. Fourth, issue
 $q-1$ probes at $(0,e_j,0,0_Z)$ for $j\in Z$ to recover $a_{2,Z}$, obtaining $a_{2,r}$ from the
 second stage and completing $R_2$ from the first.
-For (iv), Fact~\ref{fact:replays} records the exhaustive minimax dynamic-programming verification
-over all $128$ gauge classes at $(q,t)=(2,2)$.
+For (iv), removing $U_3$ via~\eqref{eq:right_action} leaves the two canonical left choices
+$U_1^*\in\{I_4,\mathrm{CZ}_{0,1}\}$ paired with all $64$ gates $U_2\in G_2$, producing $128$
+distinct charts for each $S_2\subseteq\{0,1\}$. Exact minimax dynamic programming over all $16$
+coordinates certifies $(Q_{\mathrm{adapt}}^*,Q_{\mathrm{nonadapt}}^*)=(6,10)$ for
+$S_2\in\{\{0\},\{1\}\}$, $(7,12)$ for $S_2=\{0,1\}$, and $(7,16)$ for $S_2=\emptyset$
+(Fact~\ref{fact:replays}).
 \end{proof}
 
 \begin{table}[!htbp]
@@ -748,10 +806,10 @@ over all $128$ gauge classes at $(q,t)=(2,2)$.
 Regime & Unknowns & Bruhat / Support & Exact Minimax Complexity \\
 \midrule
 General $t\ge1$, $U_1\in G_1$ & $U_2\in G_t$ & $(I,A,B,Z)$ split & $Q_{\mathrm{ad}}^*$ in~\eqref{eq:interior_adapt}, $Q_{\mathrm{na}}^*$ in~\eqref{eq:interior_nonadapt} \\
-Quadratic $t=2$, $(U_1,U_2,U_3)$ & $M_1,M_2,M_3\in\mathrm{Alt}_q$ & $r=\alpha+\beta+\mathrm{rank}(M^{(2)}_{II})$, $k\equiv\alpha+\beta\pmod 2$ & Full-seam image $456<720$ ($q=3$) \\
+Quadratic $t=2$, $(U_1,U_2,U_3)$ & $M_1,M_2,M_3\in\mathrm{Alt}_q$ & $r=\alpha+\beta+\mathrm{rank}(M^{(2)}_{II})$, $k\equiv\alpha+\beta\pmod 2$ & Full-seam image $456<40{,}320$ ($q=3$) \\
 Right-anchored $t=1$ & $(U_1,U_2)\in G_1^2/\mathcal{H}_{\widetilde H_{S_1}}$ & Absorbed into $U'_2\in G_1$ & $2^{\alpha+\beta}+2q-\alpha-\beta$ / $2^{\alpha+\beta}(2q-\alpha-\beta+1)$ \\
 Right-anchored $t=2$, $\{r\}$ & $(U_1,U_2)\in G_2^2/\mathcal{H}_{\widetilde H^{(r)}}$ & Full support $k=0$, $\{\pm2\}$ & $Q_{\mathrm{ad}}^*=Q_{\mathrm{na}}^*=D_{2,q}+2q-1$ \\
-Right-anchored $t=2$, $\mu_1\ge2$ & $(U_1,U_2)\in G_2^2/\mathcal{H}_{\widetilde H_{S_1}}$ & Multi-valued $|K_W|$ & $Q_{\mathrm{ad}}^*=6<7<10=Q_{\mathrm{na}}^*$ ($q=2$) \\
+Right-anchored $t=2$, $S_1=\{0,1\}$ & $(U_1,U_2)\in G_2^2/\mathcal{H}_{\widetilde H_{S_1}}$ & Multi-valued $|K_W|$ ($q=2$) & $S_2\in\{\{0\},\{1\}\}\!\mapsto\!(6,10)$, $\{0,1\}\!\mapsto\!(7,12)$, $\emptyset\!\mapsto\!(7,16)$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -794,7 +852,7 @@ $\mathcal{L}=(U_1,\dots,U_{m_{\mathrm{lib}}})\in G_t^{m_{\mathrm{lib}}}$, reserv
 free-support rank in Section~\ref{sec:known_support} (Companion Release~16~\cite{Yang16} uses $m$
 for library cardinality when codimension $k$ is absent).
 
-\subsection{Untied $s$-seam nonlocal equivalence indices}\label{sec:untied}
+\subsection{Untied \texorpdfstring{$s$}{s}-seam nonlocal equivalence indices}\label{sec:untied}
 
 For $s\ge1$ seam subsets $S_1,\dots,S_s\subseteq\{0,\dots,q-1\}$ ($\mu_j=|S_j|$) and
 $U=(U_0,\dots,U_s)\in G_t^{s+1}$, consider the $s$-seam word
@@ -816,7 +874,7 @@ Define the nonlocal equivalence index
 $\mathcal{I}_{\mathrm{nonloc}}(U)=|\mathcal{E}(U)|/\prod_{j=1}^s|\mathcal{H}_{\widetilde H_{S_j}}|$.
 
 \begin{theorem}[General $s$-seam nonlocal equivalence index formulas]\label{thm:nonlocal_index}
-Fix $s\ge2$ and quadratic degree $t=2$.
+Fix $s\ge2$. Parts~(i)--(iv) take quadratic degree $t=2$, and part~(v) holds for all $t\ge2$.
 \begin{enumerate}[label=(\roman*),font=\upshape,leftmargin=2.2em,itemsep=2pt,topsep=4pt]
 \item Across all $(q,s,S_1,\dots,S_s,U)$ with $U\in G_2^{s+1}$, the Pauli factor $G_1^s$
 contributes $2^{(2q+1)s}$ equally to $|\mathcal{E}(U)|$ and $|\mathcal{O}_{\mathrm{loc}}(U)|$, giving
@@ -847,16 +905,17 @@ which equals $3$ at $q=2$, $15$ at $q=3$, and $162$ at $q=4$.
 \item For $s=2$, $S_1=S_2=\{r\}$, and degree $t\ge2$ around $U_1=U_{a_1,P_1}\in G_t$ with
 $P_1(y_r,y_Z)=R_1(y_Z)\oplus y_r D_1(y_Z)$ ($D_1\in\mathrm{RM}(t-1,q-1)$), a perturbation
 $U'_0=U_{0_q,x_r F(x_Z)}$ ($F\in\mathrm{RM}(t-1,q-1)$) pairs with $U'_2=U_{0_q,x_r F(x_Z\oplus a_{1,Z})}$
-inside $\mathcal{E}(I_N,U_1,I_N)$ if and only if $F(\cdot\oplus a_{1,Z})D_1\in\mathrm{RM}(t,q-1)$,
-yielding $\mathcal{I}_{\mathrm{nonloc}}(I_N,I_N,I_N)=2^{D_{t-1,q-1}-1}$ at $D_1=0$ while collapsing
-whenever $\deg(F D_1)>t$.
+inside $\mathcal{E}(I_N,U_1,I_N)$ if and only if $F(\cdot\oplus a_{1,Z})D_1\in\mathrm{RM}(t,q-1)$
+in the Boolean function ring. Consequently, $\deg(F(\cdot\oplus a_{1,Z})D_1)>t$ excludes this
+perturbation without necessarily collapsing $\mathcal{I}_{\mathrm{nonloc}}(I_N,U_1,I_N)$ to~$1$,
+while at $D_1=0$ one has $\mathcal{I}_{\mathrm{nonloc}}(I_N,U_1,I_N)=2^{D_{t-1,q-1}-1}$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
 For (i), since $G_1$ is normal in $\mathrm{Cl}_q(\mathbb{R})$ and $\ker(\Phi|_{G_2})=G_1$, every
 tuple $(M'_0,\dots,M'_s)$ satisfying $\Phi(W(M'))=\Phi(W(M))$ together with any choice of lifts
 $U'_1,\dots,U'_s\in G_2$ for $M'_1,\dots,M'_s$ (in $(2^{2q+1})^s$ ways) fixes a unique Pauli
-element $P\in G_1$ such that $P\widetilde U_0 H_{S_1}U'_1\cdots H_{S_s}U'_s=W(U)$ for a chosen
+element $P\in G_1$ such that $P\widetilde U_0\widetilde H_{S_1}U'_1\cdots\widetilde H_{S_s}U'_s=W(U)$ for a chosen
 lift $\widetilde U_0$ of $M'_0$. Setting $U'_0=P\widetilde U_0$ accounts for all solutions inside
 $G_2^{s+1}$, and dividing by $\prod_{j=1}^s|\mathcal{H}_{\widetilde H_{S_j}}|=2^{(2q+1)s+\sum_j\binom{q-\mu_j}{2}}$
 yields~\eqref{eq:nonloc_pauli}.
@@ -880,13 +939,14 @@ and $M^{(b)}_{Z_2 Z_2}\in\mathrm{Alt}_{q-\mu_2}(\mathbb{F}_2)$ remain completely
 parameters gives~\eqref{eq:s2_nonloc}.
 
 For (iii), write $M'_j=\bigl(\begin{smallmatrix}0&v_j^\top\\v_j&A_j\end{smallmatrix}\bigr)$ in
-$(\{r\},Z)$ blocks ($v_j\in\mathbb{F}_2^{q-1}$, $A_j\in\mathrm{Alt}_{q-1}(\mathbb{F}_2)$). Each
-map $\Phi(U_{M'_j}H^{(r)})$ preserves $a_Z$, swaps $a_r\leftrightarrow b_r$ after adding
-$v_j^\top a_Z$ to $b_r$, and adds $a_r v_j\oplus A_j a_Z$ to $b_Z$. On $(a_r,0_Z,b_r,0_Z)^\top$,
-chronological composition adds $(\bigoplus_{j\text{ even}}v_j)a_r\oplus(\bigoplus_{j\text{ odd}}v_j)b_r$
-to $b_Z$, matching $\Phi(W(M))$ if and only if $\bigoplus_{j\text{ even}}v_j$ and
-$\bigoplus_{j\text{ odd}}v_j$ match their target sums (leaving $(s-1)(q-1)$ free bits in
-$(v_0,\dots,v_s)$). On $(0,a_Z,0_r,0_Z)^\top$, the final wire-$r$ outputs $(a_r^{\mathrm{out}},b_r^{\mathrm{out}})$
+$(\{r\},Z)$ blocks ($v_j\in\mathbb{F}_2^{q-1}$, $A_j\in\mathrm{Alt}_{q-1}(\mathbb{F}_2)$) and
+compose the factors of $W(M')$ from right to left. Each gate $\Phi(U_{M'_j})$ fixes $a$, adds
+$v_j^\top a_Z$ to $b_r$, and adds $a_r v_j\oplus A_j a_Z$ to $b_Z$, while each intervening
+$\Phi(H^{(r)})$ swaps $a_r\leftrightarrow b_r$. On $(a_r,0_Z,b_r,0_Z)^\top$, $U_{M'_j}$ acts
+after $s-j$ Hadamard swaps, adding $\bigl(\bigoplus_{s-j\text{ even}}v_j\bigr)a_r\oplus
+\bigl(\bigoplus_{s-j\text{ odd}}v_j\bigr)b_r$ to $b_Z$. Matching $\Phi(W(M))$ requires both parity
+sums to match their target values, leaving $(s-1)(q-1)$ free bits in $(v_0,\dots,v_s)$. On
+$(0,a_Z,0_r,0_Z)^\top$, the final wire-$r$ outputs $(a_r^{\mathrm{out}},b_r^{\mathrm{out}})$
 depend solely on those fixed parity sums, while the final $b_Z$-output has the form
 $\bigl(\bigoplus_{j=0}^s A_j\oplus Q_{\mathrm{comm}}(v_0,\dots,v_s)\bigr)a_Z$. Because
 $\Phi(W(M'))$ and $\Phi(W(M))$ both lie in $\mathrm{O}^+(2q,\mathbb{F}_2)$, preserving the bilinear
@@ -910,8 +970,14 @@ $|x_r,x_Z\rangle\mapsto|x_r\oplus F(x_Z),x_Z\rangle$. Requiring
 $U'_1=(H^{(r)}U_{0_q,x_r F}H^{(r)})U_1(H^{(r)}U_{0_q,x_r F'}H^{(r)})\in G_t$ forces constant wire-$r$
 shift $F(x_Z\oplus a_{1,Z})\oplus F'(x_Z)=\text{const}$ (solved modulo constant by $F'=\tau_{a_{1,Z}}F\in\mathrm{RM}(t-1,q-1)$)
 and phase $R_1(x_Z)\oplus F(x_Z\oplus a_{1,Z})D_1(x_Z)\oplus x_r D_1(x_Z)\in\mathrm{RM}(t,q)$, which
-holds if and only if $F(\cdot\oplus a_{1,Z})D_1\in\mathrm{RM}(t,q-1)$. Since constants lie in
-$\mathcal{H}_{\widetilde H^{(r)}}$, the $D_1=0$ quotient has dimension $D_{t-1,q-1}-1$.
+holds if and only if $F(\cdot\oplus a_{1,Z})D_1\in\mathrm{RM}(t,q-1)$. Each outer gate coset modulo
+$\mathcal{H}_{\widetilde H^{(r)}}$ has a representative $U_{0_q,x_r F(x_Z)}$ unique up to adding a
+constant to $F$, since~\eqref{eq:seam_stab} removes the shift, the $x_r$-independent phase, and any
+constant multiple of $x_r$. Because the two local stabilizers act freely on the outer gates and those
+gates fix $U'_1$ uniquely by cancellation, setting $D_1=0$ yields $\mathcal{I}_{\mathrm{nonloc}}(I_N,U_1,I_N)=2^{D_{t-1,q-1}-1}$
+for any $U_1$ with $D_1=0$. Retaining the shift $a_{1,Z}$ in the degree test is essential, as shown
+at $q=6$, $r=0$, $t=4$, $a_{1,Z}=e_1$, $F=x_1x_2x_3$, and $D_1=x_1x_4x_5$, where $\deg(FD_1)=5>4$
+while $F(\cdot\oplus e_1)D_1\equiv0$ and the perturbation survives.
 \end{proof}
 
 \subsection{Tied-library gauge collapse vs.\ survival}\label{sec:tied_collapse}
@@ -961,7 +1027,7 @@ $V=U_{0_q,R_Z}X_{(c_S,0_Z)}\in\mathcal{H}_{\widetilde H_S}$ ($b_S=0_S,c_Z=0_Z$) 
  \qquad(\forall x=(x_S,x_Z)\in V).
 \end{equation}
 Surviving $c_S\in\mathbb{F}_2^S$ form a linear subspace of $\mathbb{F}_2^S$, each uniquely
-determining $R_Z\in\mathrm{RM}(t,q-\mu)$, with $c_S=0_S\iff R_Z\equiv0\iff V=I_N$. Whenever
+determining $R_Z\in\mathrm{RM}(t,q-\mu)$, with $c_S=0_S\iff V=I_N$ and $c_S=0_S\Rightarrow R_Z\equiv0$. Whenever
 $\mu=1$ (for all $t\ge1$) or $t=1$ (for all $\mu\ge1$), necessarily $c_S=0_S$ and $|\mathcal{E}|=1$.
 At $t=2$,~\eqref{eq:shift_fixed_rz} holds if and only if $M_{SS}^{(1)}c_S=c_S$ (forcing
 $|c_S|_2=c_S^\top M_{SS}^{(1)}c_S=0$), fixing
@@ -1006,10 +1072,19 @@ as $R_Z(x_Z)$ cancels itself. Meanwhile
 $U_1^{-1}V U_1|x\rangle=(-1)^{P_1(x)\oplus P_1(x\oplus(c_S,0_Z))\oplus R_Z(x_Z\oplus a_{1,Z})}|x\oplus(c_S,0_Z)\rangle$.
 Equating phases gives~\eqref{eq:shift_fixed_rz}. Setting $x_S=0_S$ fixes
 $R_Z(x_Z)=P_1(0_S,x_Z\oplus a_{1,Z})\oplus P_1(c_S,x_Z\oplus a_{1,Z})\oplus|c_S|_2\in\mathrm{RM}(t,q-\mu)$
-uniquely from $c_S$, with $c_S=0_S\iff R_Z\equiv0$. Moreover, if $c_1,c_2\in\mathbb{F}_2^S$ satisfy~\eqref{eq:shift_fixed_rz}
-with $R_1,R_2$, adding the $c_1$-equation at $x$ to the $c_2$-equation at $x\oplus(c_1,0_Z)$ yields
-the $(c_1\oplus c_2)$-equation with $R_{12}=R_1\oplus R_2\oplus\langle c_1,c_2\rangle_2$ (using
-$|c_1\oplus c_2|_2=|c_1|_2\oplus|c_2|_2$), proving linearity. When $\mu=1$ ($S=\{r\}$) and $c_S=e_r$,
+uniquely from $c_S$. Setting $c_S=0_S$ yields $R_Z\equiv0$ and $V=I_N$, and conversely $V=I_N$
+forces $c_S=0_S$. The converse $R_Z\equiv0\Rightarrow c_S=0_S$ fails in general. At $q=t=2$,
+$S=\{0,1\}$, $a_1=0_2$, $P_1(x)=x_0x_1\oplus x_0$, and $c_S=(1,1)$, one has
+$P_1(x)\oplus P_1(x\oplus c_S)=x_0\oplus x_1$ and $|c_S|_2=0$, so~\eqref{eq:shift_fixed_rz} holds
+with $R_Z\equiv0$ while $V=X_0X_1\ne I_4$. Moreover, if $c_1,c_2\in\mathbb{F}_2^S$
+satisfy~\eqref{eq:shift_fixed_rz} with $R_1,R_2$, adding the $c_1$-equation at $x$ to the
+$c_2$-equation at $x\oplus(c_1,0_Z)$ yields the $(c_1\oplus c_2)$-equation with
+$R_{12}=R_1\oplus R_2\oplus\langle c_1,c_2\rangle_2$ (using
+$|c_1\oplus c_2|_2=|c_1|_2\oplus|c_2|_2$), proving additive closure of the surviving shift subspace
+in $\mathbb{F}_2^S$. Because the cross term $\langle c_1,c_2\rangle_2$ can be nonzero (for
+instance, on three active wires with $P_1=x_0x_1\oplus x_1x_2\oplus x_2x_0$, both $(1,1,0)$ and
+$(0,1,1)$ satisfy $M_{SS}^{(1)}c_S=c_S$ with inner product~$1$), the induced map $c_S\mapsto R_Z$
+is generally affine-quadratic in $c_S$. When $\mu=1$ ($S=\{r\}$) and $c_S=e_r$,
 expanding $P_1(x_r,x_Z)=A(x_Z)\oplus x_r B(x_Z)$ turns the right-hand side of~\eqref{eq:shift_fixed_rz}
 into $B(x_Z)\oplus x_r\oplus1$, whose nontrivial $x_r$-dependence contradicts the left-hand side for
 all $t\ge1$. When $t=1$, $P_1(x)\oplus P_1(x\oplus(c_S,0_Z))$ is constant in $x_S$, forcing $c_S=0_S$.
@@ -1071,10 +1146,12 @@ $X_{(c_{S_1},0_{Z_1})}(H_{S_2}U_{0_q,R_{Z_1}}H_{S_2})$ shifts $S_1$-wires by $c_
 $c_{S_1}=0_{S_1}$ and hence $R_{Z_1}\equiv0$, $V=I_N$.
 
 For (ii), part~(i) reconstructs $U_{v_0}\in G_t$ without external gates. Choosing $m_{\mathrm{lib}}$
-linearly independent words $w_p=u_p\widetilde H_S v_0$, right-action unpeeling of $U_{v_0}$ and
-anchored single-seam minimax recovery~\cite{Yang16} extract $(A_{u_p},Q_{u_p})$ for all
-$m_{\mathrm{lib}}$ words. Top-down Reed--Muller shift peeling~\cite{Yang16} solves $a=B^{-1}A$ and
-peels layers $d=t,\dots,0$ via $B^{-1}$ to determine every $(a_j,P_j)$.
+linearly independent words $w_p=u_p\widetilde H_S v_0$ selects an invertible square submatrix
+$B_*\in\mathrm{GL}_{m_{\mathrm{lib}}}(\mathbb{F}_2)$ of $B$ (restricting to the selected rows
+when $K>m_{\mathrm{lib}}$). Right-action unpeeling of $U_{v_0}$ and anchored single-seam minimax
+recovery~\cite{Yang16} extract $(A_{u_p},Q_{u_p})$ for those $m_{\mathrm{lib}}$ words, and top-down
+Reed--Muller shift peeling~\cite{Yang16} solves $a=B_*^{-1}A_*$ and peels layers $d=t,\dots,0$ via
+$B_*^{-1}$ to determine every $(a_j,P_j)$.
 \end{proof}
 
 \begin{figure}[!htbp]
@@ -1082,12 +1159,12 @@ peels layers $d=t,\dots,0$ via $B^{-1}$ to determine every $(a_j,P_j)$.
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
  \node[frame,cell,text width=14.0cm] (top) at (7.1,5.15)
    {\textsf{Untied $s$-Seam Word $W(U_0,\dots,U_s)=U_0\widetilde H_{S_1}U_1\cdots\widetilde H_{S_s}U_s$}\\[2pt]
-    Local stabilizer orbit $\prod_{j=1}^s|\mathcal{H}_{\widetilde H_{S_j}}|$ vs.\ nonlocal index $\mathcal{I}_{\mathrm{nonloc}}\in\{3,15,162\}$ ($s=3$, full $S$)};
+    Local stabilizer orbit $\prod_{j=1}^s|\mathcal{H}_{\widetilde H_{S_j}}|$ vs.\ nonlocal index $\mathcal{I}_{\mathrm{nonloc}}\in\{3,15,162\}$ ($s=3$, full $S$, $q=2,3,4$)};
  \node[native,cell,text width=6.55cm,minimum height=2.2cm] (coll) at (3.45,2.45)
    {\textsf{Anchorless Tied Collapse (Thm.~\ref{thm:tied_collapse})}\\[2pt]
     Step 1: Pin $v_0$ via $\{v_0\widetilde H_S v_0,\ v_0\widetilde H_S v_0\widetilde H_S v_0\}$\\
     Step 2: Peel $w_p=u_p\widetilde H_S v_0$ across $\widetilde H_S$ ($Q^*(q,|S|,t)$)\\
-    Step 3: Invert parity matrix $B$ ($d=t,\dots,0$)\\
+    Step 3: Invert selected submatrix $B_*$ ($d=t,\dots,0$)\\
     Result: $|\mathcal{E}(\mathcal{L},\mathcal{M})|=1$ (zero external gates)};
  \node[warn,cell,text width=6.55cm,minimum height=2.2cm] (surv) at (10.75,2.45)
    {\textsf{Survival Obstructions (Thms.~\ref{thm:parity_obstruction}--\ref{thm:tied_fibers})}\\[2pt]
@@ -1110,7 +1187,7 @@ The complexity and gauge theorems in Sections~\ref{sec:known_support}--\ref{sec:
 integer oracle access to flat Weyl chart entries of known circuit words and fixed-degree monomial
 libraries $\mathcal{L}\in G_t^{m_{\mathrm{lib}}}$. Throughout Sections~\ref{sec:known_support}--\ref{sec:tied},
 intermediate Hadamard seams act at fixed positions inside static-degree $G_t$ skeletons and return
-exact signed integers under unitary/scaled-orthogonal Clifford evolution ($W^\top W=2^h I_N$).
+exact signed integers under scaled-orthogonal evolution ($W^\top W=2^h I_N$).
 
 Three research directions remain open beyond the static-degree fixed-seam regime resolved here.
 First, characterizing sample complexity and Weyl chart compilation when gates permute wires
@@ -1120,6 +1197,14 @@ exact integer Weyl probes to noisy finite-shot physical measurements via balance
 estimators requires separate sample-variance bounds. Third, lifting static multi-seam gauge
 classification from binary qubits to odd-prime Heisenberg--Weyl atlases and multi-evidence
 holographic registers~\cite{Yang15,Yang14} remains a distinct structural program.
+
+Subsequent releases in the Dual-Rail Carrier Program extend several of these directions beyond the
+static-degree fixed-seam setting. Companion Release~23~\cite{Yang23} develops cubic Weyl-chart
+compilation, quadratic-width invariants, and dual-rail collision-defect bounds. Companion
+Release~29~\cite{Yang29} classifies cubic $T$-count isotropy floors via binary self-dual codes and
+establishes measurement-free internal Hadamard seam rigidity. Companion Release~31~\cite{Yang31}
+generalizes multi-layer nonlocal gauge fibers to continuous dark-superposition and reconvergent-DAG
+architectures.
 
 
 \section{Formal mechanization and reproducibility}\label{sec:formal}
@@ -1134,7 +1219,8 @@ the four library modules \id{MultiSeam.SumsetGL} (21), \id{MultiSeam.F2Gaussian}
 recorded in \id{axcheck.log} verifies all 126 exported theorems strictly within
 $\{\texttt{propext},\texttt{Quot.sound}\}$: 29 axiom-free declarations, 11 depending on
 \id{[propext]} only, 14 depending on \id{[Quot.sound]} only, and 72 depending on
-\id{[propext, Quot.sound]}.
+\id{[propext, Quot.sound]}. For public edition v1.0.2, a clean rebuild under
+\id{leanprover/lean4:v4.35.0} re-verified all 126 declarations in \id{axcheck.log} byte-identically.
 
 Table~\ref{tab:lean_crosswalk} lists the exact correspondence between mathematical statements in
 this paper and kernel-verified declarations, distinguishing statements completely verified in Lean~4
@@ -1158,13 +1244,13 @@ Lem.~\ref{lem:gl_sumset}, full closure & \textsf{F2Gaussian} & \id{gaussian_rank
 Elementary $\mathbb{F}_2$ ops &  & \id{swapMat_invertible}, \id{elimColMat_invertible}, \id{elimRowMat_invertible} & PQ \\
 \addlinespace[1.5pt]
 Thm.~\ref{thm:nonlocal_index}, untied & \textsf{Collapse} & \id{untied_pauli_seam_intertwine_all_q}, \id{untied_seam_gauge_action_all_q} & PQ \\
-Thm.~\ref{thm:nonlocal_index}(iv), $s=3$ &  & \id{s3_full_seam_non_power2_witness_q2} & PQ \\
+Thm.~\ref{thm:nonlocal_index}(iv), $s=3$, $q=2$ &  & \id{s3_full_seam_non_power2_witness_q2} & PQ \\
 Thm.~\ref{thm:tied_collapse}(i), anchor &  & \id{tied_pair_triple_unique_all_q}, \id{right_anchored_one_seam_peel_all_q} & PQ \\
 Thm.~\ref{thm:tied_collapse}, all wires &  & \id{commutant_single_wire_all_q}, \id{pure_plus_all_wires_collapse_all_q} & PQ \\
 Thm.~\ref{thm:tied_fibers}(iv), counterex. &  & \id{cz_hadamard_wire_all_q}, \id{hadamard_wire_cz_all_q}, \id{outer_tied_two_seam_gauge_all_q} & PQ \\
 \addlinespace[1.5pt]
 Thm.~\ref{thm:parity_obstruction}, parity & \textsf{Extras} & \id{execSeamWord_flipSign_all_q_m}, \id{parity_kernel_obstruction_all_m} & PQ \\
-Thm.~\ref{thm:tied_fibers}(iii), $\mu=1,t=1$ &  & \id{mu_one_shift_fixed_collapse_all_q_t}, \id{t_one_shift_fixed_collapse_all_q} & PQ \\
+Thm.~\ref{thm:tied_fibers}(iii), $\mu=1$ or $t=1$ &  & \id{mu_one_shift_fixed_collapse_all_q_t}, \id{t_one_shift_fixed_collapse_all_q} & PQ \\
 Prop.~\ref{prop:twoseam_chart}, right act. &  & \id{weylChart_phaseGate_right_all_q}, \id{two_seam_right_action_all_q} & PQ \\
 \midrule
 Text-proved clauses & Text + replay & Lem.~\ref{lem:canon_supp}, Thm.~\ref{thm:trichotomy} minimax bounds, Thm.~\ref{thm:bruhat} Bruhat sizes/ranks, Thms.~\ref{thm:interior}--\ref{thm:right_anchored} query optima, Thm.~\ref{thm:nonlocal_index}(ii)--(iii),(v) index counts, Thm.~\ref{thm:tied_fibers}(i)--(ii) fiber formulas. & n/a \\
@@ -1196,12 +1282,12 @@ Table~\ref{tab:replays} byte-for-byte against the frozen logs
 Replay Suite & Verified Scope & Exact Outcome \\
 \midrule
 \id{replay_known_support_sumset.py} &
-$\mathrm{GL}_m+\mathrm{GL}_m=\mathrm{Mat}_m$ ($m=2,3$ exh., $m=4..12$ all ranks); non-canonical $q=3$ $L_{22}=0$; exhaustive $q=2$ trichotomy &
-528 exhaustive + 81 random decompositions exact; $6/16=6$ orthogonal; all $8{,}008$ 10-sets fail, $11$-set passes, $k=1\mapsto6$ \\
+$\mathrm{GL}_m+\mathrm{GL}_m=\mathrm{Mat}_m$ ($m=2,3$ exh., $m=4..12$ all ranks); non-canonical $q=3$ $\mathrm{rank}(L_{22})=1$ ($L_{22}=\bigl(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\bigr)$); $q=2$ fixed schedules &
+528 exhaustive + 81 random decompositions exact; $6/16$ orthogonal; all $8{,}008$ 10-sets fail, $11$-set passes, $k=1\mapsto6$ \\
 \addlinespace[2pt]
 \id{replay_twoseam_bruhat.py} &
-Prop.~\ref{prop:twoseam_chart} and Rem.~\ref{rem:pauli_left}; Thm.~\ref{thm:bruhat} ($q=2..4$ Bruhat sums, $q=3$ codimensions); Thm.~\ref{thm:interior} ($q=3..7$); Thm.~\ref{thm:right_anchored} &
-$3{,}200$ chart entries exact; all $2\times64$ Pauli left signs exact; image $456<720$; single-wire $D_{2,q}+2q-1$ ($q=1..7$); $q=2$ $6<7<10$ \\
+Prop.~\ref{prop:twoseam_chart} and Rem.~\ref{rem:pauli_left}; Thm.~\ref{thm:bruhat} ($q=2..4$ Bruhat sums, $q=3$ codimensions); Thm.~\ref{thm:interior} (6 configs $\times$ 4 seeded instances, $q=3..7$); Thm.~\ref{thm:right_anchored} (5 seeded instances per $q=1..7$) &
+$3{,}200$ chart entries exact; all $2\times64$ Pauli left signs exact; image $456<40{,}320$; single-wire $D_{2,q}+2q-1$ ($q=1..7$); $q=2$ $6<7<10$ \\
 \addlinespace[2pt]
 \id{replay_nonlocal_tied_collapse.py} &
 Thm.~\ref{thm:nonlocal_index} ($s=3$ indices, $q=3$ $S=\{0\}$ quad quotient, $q=5,t=3$); Thm.~\ref{thm:tied_fibers} ($q=2,3$ fibers, non-zero $R_Z$, $\mu=1,t=3$, $C_L U_2 C_R$); Thm.~\ref{thm:tied_collapse} &
@@ -1219,7 +1305,13 @@ cited across Companion Releases~2--16~\cite{Yang2,Yang3,Yang4,Yang6,Yang8,Yang9,
 The known-support sumset trichotomy, two-seam Bruhat and minimax characterization, nonlocal
 multi-seam index formulas, tied-library collapse theorems, core Lean~4 library, exact Python
 replays, and manuscript were developed collaboratively with AI assistance for proof engineering,
-verification, and editing, with the author taking responsibility for the manuscript. The work has
+verification, and editing, with the author taking responsibility for the manuscript. Public edition
+v1.0.2 (2026) incorporates errata corrections in Remark~\ref{rem:pauli_left},
+Theorems~\ref{thm:bruhat}, \ref{thm:right_anchored}, \ref{thm:nonlocal_index},
+\ref{thm:tied_fibers}, and~\ref{thm:tied_collapse}, and Tables~\ref{tab:twoseam}--\ref{tab:replays},
+adds four self-contained sub-proofs and follow-up pointers~\cite{Yang23,Yang29,Yang31}, attributes
+the matrix-sum existence theorem to Zelinsky~\cite{Zelinsky1954}, and re-verifies the
+\id{leanprover/lean4:v4.35.0} \id{axcheck.log} (126/126) byte-identically. The work has
 not undergone independent human peer review. Correspondence may be sent to
 \href{mailto:wcy0969@gmail.com}{\texttt{wcy0969@gmail.com}}.
 
@@ -1228,7 +1320,7 @@ Repository, \repo{weyl-chart-multiseam-gauges}.\\
 Series hub, \repo{dual-rail-carrier-program}.
 
 \begin{thebibliography}{99}
-\small\raggedright\setlength{\itemsep}{2.5pt plus 1pt minus 0.5pt}\setlength{\parsep}{0pt}
+\small\raggedright\setlength{\itemsep}{1.5pt plus 0.5pt minus 0.5pt}\setlength{\parsep}{0pt}
 
 \bibitem{Yang2}
 W.~C.~Yang, \emph{The Cohomological Price of NOT}, Dual-Rail Carrier Program, Companion Release~2,
@@ -1285,6 +1377,22 @@ the Single-Hadamard Mixing Dichotomy on the Flat Weyl Operator Chart}, Dual-Rail
 Companion Release~16, Zenodo (2026).
 Concept DOI \doi{10.5281/zenodo.24722581}. \repo{weyl-chart-boundary-identification}.
 
+\bibitem{Yang23}
+W.~C.~Yang, \emph{Cubic Weyl-Chart Compilation and Collision Defect in Dual-Rail Operator
+Holography}, Dual-Rail Carrier Program, Companion Release~23, Zenodo (2026).
+Concept DOI \doi{10.5281/zenodo.25265366}. \repo{cubic-weyl-dual-rail-defect}.
+
+\bibitem{Yang29}
+W.~C.~Yang, \emph{Self-Dual Code Classification of Cubic $T$-Count Floors and
+Measurement-Free Hadamard Seam Rigidity}, Dual-Rail Carrier Program, Companion Release~29,
+Zenodo (2026). Concept DOI \doi{10.5281/zenodo.25457840}. \repo{seam-isotropy-self-dual-cubic}.
+
+\bibitem{Yang31}
+W.~C.~Yang, \emph{Deterministic Algebraic Superposition, Multi-Layer Nonlocal Gauge Fibers,
+Active Reconvergent DAG Extraction, and Rational Locality-Conditioning Separation}, Dual-Rail
+Carrier Program, Companion Release~31, Zenodo (2026). Concept DOI
+\doi{10.5281/zenodo.25457844}. \repo{superposition-edroh-dag-transport}.
+
 \bibitem{AaronsonGottesman2004}
 S.~Aaronson and D.~Gottesman, \emph{Improved simulation of stabilizer circuits}, Phys. Rev. A
 \textbf{70} (2004), 052328. DOI \doi{10.1103/PhysRevA.70.052328}.
@@ -1297,10 +1405,6 @@ C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridg
 J.~Dehaene and B.~De~Moor, \emph{The Clifford group, stabilizer states, and linear and quadratic
 operations over $\mathrm{GF}(2)$}, Phys. Rev. A \textbf{68} (2003), 042318.
 DOI \doi{10.1103/PhysRevA.68.042318}.
-
-\bibitem{Gross2006}
-D.~Gross, \emph{Hudson's theorem for finite-dimensional quantum systems}, J. Math. Phys.
-\textbf{47} (2006), 122107. DOI \doi{10.1063/1.2393152}.
 
 \bibitem{Kanerva2009}
 P.~Kanerva, \emph{Hyperdimensional computing: An introduction to computing in distributed
@@ -1319,6 +1423,10 @@ Chapter DOI \doi{10.1016/S0924-6509(08)70538-5}.
 \bibitem{Plate1995}
 T.~A.~Plate, \emph{Holographic reduced representations}, IEEE Trans. Neural Netw. \textbf{6}
 (1995), no.~3, 623--641. DOI \doi{10.1109/72.377968}.
+
+\bibitem{Zelinsky1954}
+D.~Zelinsky, \emph{Every linear transformation is a sum of nonsingular ones}, Proc. Amer. Math.
+Soc. \textbf{5} (1954), no.~4, 627--630. DOI \doi{10.1090/S0002-9939-1954-0062728-7}.
 
 \end{thebibliography}
 \end{document}

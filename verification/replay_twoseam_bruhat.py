@@ -196,6 +196,8 @@ def main() -> None:
             for r in range(q + 1)
         )
         assert sum_bruhat == o_plus_size
+        if q == 3:
+            assert o_plus_size == 40320
 
     q = 3
     alts3 = alt_mats(q)
@@ -626,7 +628,7 @@ def main() -> None:
     print(
         f"[PASS] Two-Seam Bruhat & Queries: exact chart expansion ({checked_entries} dense/formula entries) "
         f"& Pauli left-action sign, Bruhat double cosets q=2..4 & q=3 codimensions/image=456, "
-        f"all-(q,S1,S2,t) interior recovery (q=3..7), single-wire t=2 D_{{2,q}}+2q-1 (q=1..7) & q=2 compression (6<7, na=10)."
+        f"interior recovery (6 configurations x 4 seeded instances, q=3..7), single-wire t=2 D_{{2,q}}+2q-1 (5 seeded instances per q=1..7) & q=2 compression (6<7, na=10)."
     )
 
 

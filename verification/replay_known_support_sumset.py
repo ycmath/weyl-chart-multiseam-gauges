@@ -53,7 +53,7 @@ def main() -> None:
             assert [[C1[i][j] ^ C2[i][j] for j in range(m)] for i in range(m)] == M
             large_cnt += 1
 
-    # Non-canonical q=3, k=1 support M u ^ N x = b with L_22 singular (rank 0)
+    # Non-canonical q=3, k=1 support M u ^ N x = b with L_22 singular (rank 1)
     M_nc = [[1, 0, 0]]
     N_nc = [[0, 0, 1]]
     q_nc, k_nc, _ = 3, 1, 2
@@ -63,6 +63,7 @@ def main() -> None:
     A_R_inv = inv_f2(A_R)
     L_nc = matmul_f2(transpose_f2(A_L_inv), A_R_inv)
     L22_T = transpose_f2([row[k_nc:] for row in L_nc[k_nc:]])
+    assert L22_T == [[0, 0], [1, 0]] and rank_f2(L22_T) == 1
     u0_nc = [1, 0, 0]
 
     def vec_mat(mat: list[list[int]], v: list[int]) -> list[int]:
@@ -182,8 +183,8 @@ def main() -> None:
 
     print(
         f"[PASS] Known-Support Sumset & Minimax: GL_m+GL_m=Mat_m constructive decomposition "
-        f"({exh_cnt} exhaustive m=2,3 + {large_cnt} large m=4..12), non-canonical L_22=0 support "
-        f"(valid={valid_count}/16=6), exhaustive q=2 trichotomy (all {fail_10}/8,008 10-query sets fail, "
+        f"({exh_cnt} exhaustive m=2,3 + {large_cnt} large m=4..12), non-canonical rank(L_22)=1 support "
+        f"(valid={valid_count}/16), q=2 fixed schedules (all {fail_10}/8,008 10-query sets fail, "
         f"11-set passes, k=1->6)."
     )
 

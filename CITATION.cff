@@ -4,8 +4,8 @@ authors:
   - family-names: Yang
     given-names: Won Chul
 title: "Multi-Seam Weyl-Chart Minimax Complexity, Symplectic Bruhat Stratification, and Tied-Library Nonlocal Gauge Collapse"
-version: v1.0.1
-date-released: 2026-12-10
+version: v1.0.2
+date-released: 2026-12-31
 doi: 10.5281/zenodo.25030085
 license: Apache-2.0
 repository-code: "https://github.com/ycmath/weyl-chart-multiseam-gauges"
