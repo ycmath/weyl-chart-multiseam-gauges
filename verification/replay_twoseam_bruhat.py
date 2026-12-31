@@ -201,6 +201,40 @@ def main() -> None:
 
     q = 3
     alts3 = alt_mats(q)
+    # [U2] Exact joint Bruhat-rank / support-codimension law across all 548 (q, S1, S2, M2) cases for q=1..3
+    alt_rank_counts: dict[int, dict[int, int]] = {}
+    for r_sz in range(4):
+        hist_r: dict[int, int] = {}
+        for Mr in alt_mats(r_sz):
+            d_r = rank_f2(Mr)
+            hist_r[d_r] = hist_r.get(d_r, 0) + 1
+        alt_rank_counts[r_sz] = hist_r
+    joint_cases = 0
+    for q_j in (1, 2, 3):
+        alts_j = alt_mats(q_j)
+        subsets_j = [set(c) for k_s in range(q_j + 1) for c in itertools.combinations(range(q_j), k_s)]
+        for S1_j in subsets_j:
+            H1_j = symp_H(S1_j, q_j)
+            for S2_j in subsets_j:
+                H2_j = symp_H(S2_j, q_j)
+                for M2_j in alts_j:
+                    G0_j = matmul_f2(H1_j, matmul_f2(symp_U(M2_j, q_j), H2_j))
+                    B0_j = [row[q_j:] for row in G0_j[:q_j]]
+                    E0_j = [row[q_j:] for row in G0_j[q_j:]]
+                    r_j = rank_f2(B0_j)
+                    k_hist_j: dict[int, int] = {}
+                    for M1_j in alts_j:
+                        dW_j = matmul_f2(M1_j, B0_j)
+                        dW_j = [[dW_j[i][c] ^ E0_j[i][c] for c in range(q_j)] for i in range(q_j)]
+                        k_j = q_j - rank_f2(dW_j)
+                        k_hist_j[k_j] = k_hist_j.get(k_j, 0) + 1
+                    mult_j = 1 << (q_j * (q_j - 1) // 2 - r_j * (r_j - 1) // 2)
+                    exp_hist_j = {r_j - d_r: mult_j * cnt_r for d_r, cnt_r in alt_rank_counts[r_j].items()}
+                    assert k_hist_j == exp_hist_j
+                    assert set(k_hist_j.keys()) == set(range(r_j % 2, r_j + 1, 2))
+                    joint_cases += 1
+    assert joint_cases == 548
+
     for S1, S2 in [({0, 1}, {1, 2}), ({0}, {1}), ({0, 1, 2}, {0, 1, 2}), ({0, 1}, {0}), ({0}, {0})]:
         I_w = S1 & S2
         A_w = S1 - S2
@@ -337,6 +371,45 @@ def main() -> None:
                 rec_a2 |= 1 << w
         assert rec_a2 == a2
 
+        # [C17] Predetermined phase decoder strictly from resp_slices and rec_a2 (full truth-table check)
+        rec_a2I_pr = rec_a2 & sum(1 << w for w in I_w)
+        rec_a2B_pr = rec_a2 & sum(1 << w for w in B_w)
+        pred_ball_vals: dict[int, dict[int, int]] = {yB_idx: {} for yB_idx in range(1 << beta)}
+        for zv in z_masks_t:
+            _, xA, _ = unpack_z(zv)
+            for yB_idx in range(1 << beta):
+                yB = pack_w(yB_idx, B_w)
+                w_sum = 0
+                for gB_idx in range(1 << beta):
+                    gB = pack_w(gB_idx, B_w)
+                    pref = poppar(rec_a2B_pr & gB) ^ poppar((xA ^ gA_star) & xA)
+                    unchirped = pm1(pref) * resp_slices[(gA_star, gB, zv)]
+                    w_sum += unchirped * pm1(poppar(gB & yB))
+                assert abs(w_sum) == (1 << (nu + alpha + beta))
+                pred_ball_vals[yB_idx][zv] = 0 if w_sum > 0 else 1
+        pred_P2_anf = {
+            yB_idx: moebius_from_ball(pred_ball_vals[yB_idx], z_masks_t)
+            for yB_idx in range(1 << beta)
+        }
+        for x_full in range(1 << q):
+            yI_val = x_full & sum(1 << w for w in I_w)
+            uI_val = yI_val ^ rec_a2I_pr
+            xA_val = x_full & sum(1 << w for w in A_w)
+            xZ_val = x_full & sum(1 << w for w in Z_w)
+            zv_val = 0
+            for j, w in enumerate(I_w):
+                if (uI_val >> w) & 1:
+                    zv_val |= 1 << j
+            for j, w in enumerate(A_w):
+                if (xA_val >> w) & 1:
+                    zv_val |= 1 << (nu + j)
+            for j, w in enumerate(Z_w):
+                if (xZ_val >> w) & 1:
+                    zv_val |= 1 << (nu + alpha + j)
+            yB_val = x_full & sum(1 << w for w in B_w)
+            yB_idx = sum((((yB_val >> w) & 1) << j) for j, w in enumerate(B_w))
+            assert eval_anf(pred_P2_anf[yB_idx], zv_val) == eval_anf(P2, x_full)
+
         adapt_queries = 0
         found_gA = None
         slice0_vals: dict[int, int] = {}
@@ -382,8 +455,8 @@ def main() -> None:
 
         z_masks_tm1 = low_weight_masks(nz_dim, t - 1)
         low_ball_vals: dict[int, dict[int, int]] = {yB_idx: {} for yB_idx in range(1 << beta)}
-        a2I = a2 & sum(1 << w for w in I_w)
-        a2B = a2 & sum(1 << w for w in B_w)
+        rec_a2I_ad = rec_a2_ad & sum(1 << w for w in I_w)
+        rec_a2B_ad = rec_a2_ad & sum(1 << w for w in B_w)
         for zv in z_masks_tm1:
             uI, xA, xZ = unpack_z(zv)
             if zv == 0:
@@ -399,7 +472,7 @@ def main() -> None:
                 w_sum = 0
                 for gB_idx in range(1 << beta):
                     gB = pack_w(gB_idx, B_w)
-                    pref = poppar(a2B & gB) ^ poppar((xA ^ found_gA) & xA)
+                    pref = poppar(rec_a2B_ad & gB) ^ poppar((xA ^ found_gA) & xA)
                     unchirped = pm1(pref) * gB_vals[gB]
                     w_sum += unchirped * pm1(poppar(gB & yB))
                 assert abs(w_sum) == (1 << (nu + alpha + beta))
@@ -428,15 +501,14 @@ def main() -> None:
             assert gB_star_z is not None
             ans = oracle(uI | (xA ^ found_gA) | gB_star_z, xA | xZ)
             adapt_queries += 1
-            pref = poppar(a2B & gB_star_z) ^ poppar((xA ^ found_gA) & xA)
+            pref = poppar(rec_a2B_ad & gB_star_z) ^ poppar((xA ^ found_gA) & xA)
             unchirped = pm1(pref) * ans
             R_tilde_ball[zv] = 0 if (unchirped * known_ws > 0) else 1
 
         R_tilde_anf = moebius_from_ball(R_tilde_ball, z_masks_t)
-        test_xs = list(range(1 << q)) if q <= 5 else [rng.randrange(1 << q) for _ in range(30)]
-        for x_full in test_xs:
+        for x_full in range(1 << q):
             yI_val = x_full & sum(1 << w for w in I_w)
-            uI_val = yI_val ^ a2I
+            uI_val = yI_val ^ rec_a2I_ad
             xA_val = x_full & sum(1 << w for w in A_w)
             xZ_val = x_full & sum(1 << w for w in Z_w)
             zv_val = 0
@@ -482,120 +554,173 @@ def main() -> None:
             P3 = {m: 1 for m in masks_t if rng.randrange(2)}
             run_interior_recovery(q_c, S1_c, S2_c, t_c, a1, P1, a2, P2, a3, P3)
 
-    # Right-anchored single-wire S1=S2={r}, t=2 predetermined optimal recovery (q=1..7)
-    for q_r in range(1, 8):
+    # [U3] Right-anchored single-wire S1=S2={r} all-degree t >= 1 predetermined optimal recovery
+    # Exact formula: Q_ad* = Q_na* = D_{t, q-1} + 2 D_{t-1, q-1} + (q - 1)
+    def verify_singlewire_all_t(q_r: int, t_r: int, n_inst: int) -> int:
         r = 0
+        n_z = q_r - 1
         Z_w = list(range(1, q_r))
-        for _ in range(5):
-            c1 = [rng.randrange(2) for _ in Z_w]
+        R_masks = low_weight_masks(n_z, t_r)
+        B_masks = low_weight_masks(n_z, t_r - 1)
+        C_masks = [m for m in B_masks if m != 0]
+        exp_q = rm_dim(t_r, n_z) + 2 * rm_dim(t_r - 1, n_z) + n_z
+        assert exp_q == (q_r - 1) + 2 * rm_dim(t_r, q_r) - rm_dim(t_r, n_z)
+        if t_r == 2:
+            assert exp_q == rm_dim(2, q_r) + 2 * q_r - 1
+        for _ in range(n_inst):
+            c_anf = {m: 1 for m in C_masks if rng.randrange(2)}
             a2 = rng.randrange(1 << q_r)
-            d0 = rng.randrange(2)
-            d1 = [rng.randrange(2) for _ in Z_w]
-            R2_masks = low_weight_masks(q_r - 1, 2)
-            R2_anf = {m: 1 for m in R2_masks if rng.randrange(2)}
-            P1_star = {1 | (1 << Z_w[j]): 1 for j, bit in enumerate(c1) if bit}
-            P2_full = {m << 1: bit for m, bit in R2_anf.items()}
-            if d0:
-                P2_full[1] = 1
-            for j, bit in enumerate(d1):
-                if bit:
-                    P2_full[1 | (1 << Z_w[j])] = 1
+            d_anf = {m: 1 for m in B_masks if rng.randrange(2)}
+            R2_anf = {m: 1 for m in R_masks if rng.randrange(2)}
+            P1_star = {1 | (m << 1): 1 for m in c_anf}
+            P2_full = {m << 1: 1 for m in R2_anf}
+            for m in d_anf:
+                P2_full[1 | (m << 1)] = 1
 
             def eval_S(u: int, x: int) -> int:
                 val = prop_chart_eval(q_r, {r}, {r}, 0, P1_star, a2, P2_full, 0, {}, u, x)
                 assert abs(val) == 2
                 return 0 if val > 0 else 1
 
-            q_cnt = 0
-            s000 = {}
-            for mZ in R2_masks:
-                s000[mZ] = eval_S(0, mZ << 1)
-                q_cnt += 1
-            s001_0 = eval_S(0, 1)
-            q_cnt += 1
-            s001_e = []
-            for j in range(q_r - 1):
-                s001_e.append(eval_S(0, 1 | (1 << Z_w[j])))
-                q_cnt += 1
-            s100_0 = eval_S(1, 0)
-            q_cnt += 1
-            s100_e = []
-            for j in range(q_r - 1):
-                s100_e.append(eval_S(1, 1 << Z_w[j]))
-                q_cnt += 1
+            used: set[tuple[int, int]] = set()
+
+            def probe(u: int, x: int) -> int:
+                assert (u, x) not in used
+                used.add((u, x))
+                return eval_S(u, x)
+
+            s000 = {mZ: probe(0, mZ << 1) for mZ in R_masks}
+            b_ball = {mZ: probe(0, 1 | (mZ << 1)) ^ s000[mZ] for mZ in B_masks}
+            d_ball = {mZ: probe(1, mZ << 1) ^ s000[mZ] for mZ in B_masks}
             rec_a2Z = 0
-            for j in range(q_r - 1):
-                bit = eval_S(1 << Z_w[j], 0) ^ s000[0]
-                q_cnt += 1
-                if bit:
+            for j in range(n_z):
+                if probe(1 << Z_w[j], 0) ^ s000[0]:
                     rec_a2Z |= 1 << j
-            assert q_cnt == rm_dim(2, q_r) + 2 * q_r - 1
+            assert len(used) == exp_q
 
-            rec_c1 = [s001_e[j] ^ s000[1 << j] ^ s001_0 ^ s000[0] for j in range(q_r - 1)]
-            rec_d0 = s100_0 ^ s000[0]
-            rec_d1 = [s100_e[j] ^ s000[1 << j] ^ rec_d0 for j in range(q_r - 1)]
-            rec_a2r = (s001_0 ^ s000[0]) ^ sum(rec_c1[j] & ((rec_a2Z >> j) & 1) for j in range(q_r - 1)) & 1
-            assert rec_c1 == c1 and rec_d0 == d0 and rec_d1 == d1 and ((rec_a2Z << 1) | rec_a2r) == a2
+            b_anf = moebius_from_ball(b_ball, B_masks)
+            rec_d_anf = moebius_from_ball(d_ball, B_masks)
+            rec_a2r = eval_anf(b_anf, rec_a2Z)
+            assert rec_d_anf == d_anf and ((rec_a2Z << 1) | rec_a2r) == a2
+            for z in range(1 << n_z):
+                assert (eval_anf(b_anf, z ^ rec_a2Z) ^ rec_a2r) == eval_anf(c_anf, z)
+            R2_ball = {mZ: s000[mZ] ^ (eval_anf(b_anf, mZ) & eval_anf(rec_d_anf, mZ)) for mZ in R_masks}
+            assert moebius_from_ball(R2_ball, R_masks) == R2_anf
+        return n_inst
 
-            R2_ball = {}
-            for mZ in R2_masks:
-                c1_term = sum(rec_c1[j] & (((mZ ^ rec_a2Z) >> j) & 1) for j in range(q_r - 1)) & 1
-                d_term = (rec_d0 ^ sum(rec_d1[j] & ((mZ >> j) & 1) for j in range(q_r - 1))) & 1
-                R2_ball[mZ] = s000[mZ] ^ ((rec_a2r ^ c1_term) & d_term)
-            assert moebius_from_ball(R2_ball, R2_masks) == R2_anf
+    sw_t2_cnt = 0
+    for q_r in range(1, 8):
+        sw_t2_cnt += verify_singlewire_all_t(q_r, 2, 5)
+    assert sw_t2_cnt == 35
+    sw_allt_cnt = 0
+    for q_r in range(1, 6):
+        for t_r in range(1, 5):
+            sw_allt_cnt += verify_singlewire_all_t(q_r, t_r, 5)
+    assert sw_allt_cnt == 100
 
-    # Exhaustive q=2, t=2, S1={0,1}, S2={0} amplitude compression (Q_adapt*=6 < 7, Q_nonadapt*=10)
+    # [C12]/[U1] Exhaustive q=2, t=2, S1={0,1} across ALL 4 second seams S2 in {empty, {0}, {1}, {0,1}}
     G2_2 = gen_Gt(2, 2)
+    assert len(G2_2) == 64
     H01_mat = hadamard_S_mat({0, 1}, 2)
-    H0_mat = hadamard_S_mat({0}, 2)
-    charts_24 = {}
-    for CZ1 in [{}, {0b11: 1}]:
-        L_mat = matmul_int(phase_gate_mat(0, CZ1, 2), H01_mat)
-        for _, _, M2 in G2_2:
-            W_mat = matmul_int(L_mat, matmul_int(M2, H0_mat))
-            K_flat = tuple(v for row in dense_weyl_chart(W_mat, 2) for v in row)
-            charts_24[K_flat] = charts_24.get(K_flat, 0) + 1
-    assert len(charts_24) == 128 and set(charts_24.values()) == {1}
-    keys_24 = list(charts_24.keys())
-    memo_24: dict[tuple[int, ...], int] = {}
+    s2_specs = [
+        (frozenset(), [-4, -2, 0, 2, 4], 7, 16, 1, 0xFFFF),
+        (frozenset({0}), [-4, 0, 4], 6, 10, 480, 0x565F),
+        (frozenset({1}), [-4, 0, 4], 6, 10, 480, 0x336F),
+        (frozenset({0, 1}), [-8, -4, 0, 4, 8], 7, 12, 248, 0x1BFF),
+    ]
+    charts_by_s2: dict[frozenset[int], list[tuple[int, ...]]] = {}
+    for S2_set, exp_vals, exp_ad, exp_na, exp_opt_cnt, exp_mask in s2_specs:
+        H2_mat = hadamard_S_mat(set(S2_set), 2)
+        charts_map: dict[tuple[int, ...], int] = {}
+        for _, _, M1 in G2_2:
+            L_mat = matmul_int(M1, H01_mat)
+            for _, _, M2 in G2_2:
+                W_mat = matmul_int(L_mat, matmul_int(M2, H2_mat))
+                K_flat = tuple(v for row in dense_weyl_chart(W_mat, 2) for v in row)
+                charts_map[K_flat] = charts_map.get(K_flat, 0) + 1
+        assert len(charts_map) == 128 and set(charts_map.values()) == {32}
+        keys_s2 = sorted(charts_map.keys())
+        charts_by_s2[S2_set] = keys_s2
+        assert sorted({v for ch in keys_s2 for v in ch}) == exp_vals
 
-    def min_adapt_24(idxs: tuple[int, ...]) -> int:
-        if len(idxs) <= 1:
-            return 0
-        if idxs in memo_24:
-            return memo_24[idxs]
-        best = 99
-        for coord in range(16):
-            buckets: dict[int, list[int]] = {}
-            for i in idxs:
-                buckets.setdefault(keys_24[i][coord], []).append(i)
-            if len(buckets) <= 1:
-                continue
-            worst = 0
-            for b in buckets.values():
-                if len(b) == len(idxs):
-                    worst = 99
-                    break
-                d = min_adapt_24(tuple(b))
-                if d > worst:
-                    worst = d
-                if 1 + worst >= best:
-                    break
-            if 1 + worst < best:
-                best = 1 + worst
-        memo_24[idxs] = best
-        return best
+        memo_s2: dict[tuple[int, ...], int] = {}
 
-    assert min_adapt_24(tuple(range(128))) == 6
-    na_24 = None
-    for Q_sz in range(6, 17):
-        for comb in itertools.combinations(range(16), Q_sz):
-            if len({tuple(keys_24[i][c] for c in comb) for i in range(128)}) == 128:
-                na_24 = Q_sz
+        def min_adapt_s2(idxs: tuple[int, ...]) -> int:
+            if len(idxs) <= 1:
+                return 0
+            if idxs in memo_s2:
+                return memo_s2[idxs]
+            best = 99
+            for coord in range(16):
+                buckets: dict[int, list[int]] = {}
+                for i in idxs:
+                    buckets.setdefault(keys_s2[i][coord], []).append(i)
+                if len(buckets) <= 1:
+                    continue
+                worst = 0
+                for b in buckets.values():
+                    d = min_adapt_s2(tuple(b))
+                    if d > worst:
+                        worst = d
+                    if 1 + worst >= best:
+                        break
+                if 1 + worst < best:
+                    best = 1 + worst
+            memo_s2[idxs] = best
+            return best
+
+        assert min_adapt_s2(tuple(range(128))) == exp_ad
+
+        na_found = None
+        opt_cnt = 0
+        for Q_sz in range(exp_ad, 17):
+            cnt_sz = 0
+            for comb in itertools.combinations(range(16), Q_sz):
+                if len({tuple(keys_s2[i][c] for c in comb) for i in range(128)}) == 128:
+                    cnt_sz += 1
+            if cnt_sz > 0:
+                na_found = Q_sz
+                opt_cnt = cnt_sz
                 break
-        if na_24 is not None:
-            break
-    assert na_24 == 10
+        assert na_found == exp_na and opt_cnt == exp_opt_cnt
+        mask_coords = [c for c in range(16) if (exp_mask >> c) & 1]
+        assert len(mask_coords) == exp_na
+        assert len({tuple(keys_s2[i][c] for c in mask_coords) for i in range(128)}) == 128
+
+    # Verify the 6 binary-valued lower-bound subfamilies ([U1])
+    for S2_set, exp_n_supp, exp_slen, exp_scnt, exp_svals in [
+        (frozenset(), 4, 4, 16, {-4, 4}),
+        (frozenset({0}), 2, 8, 32, {-4, 4}),
+        (frozenset({0, 1}), 4, 4, 8, {-8, 8}),
+    ]:
+        by_supp: dict[tuple[int, ...], list[tuple[int, ...]]] = {}
+        for ch in charts_by_s2[S2_set]:
+            supp = tuple(i for i in range(16) if ch[i] != 0)
+            by_supp.setdefault(supp, []).append(ch)
+        sel = {s: lst for s, lst in by_supp.items() if len(s) == exp_slen and len(lst) == exp_scnt}
+        assert len(sel) == exp_n_supp
+        assert len(set().union(*sel.keys())) == 16 and sum(len(s) for s in sel) == 16
+        for s, lst in sel.items():
+            assert {ch[i] for ch in lst for i in s} == exp_svals
+        if S2_set == frozenset({0, 1}):
+            full16 = [lst for s, lst in by_supp.items() if len(s) == 16]
+            assert len(full16) == 1 and len(full16[0]) == 96
+            assert {v for ch in full16[0] for v in ch} == {-4, 4}
+
+    # Verify explicit 4-branch depth-6 adaptive tree for S2={0} separates 128/128 charts ([U1])
+    tree_transcripts = set()
+    for ch in charts_by_s2[frozenset({0})]:
+        if ch[0] != 0:
+            tr = ("B1", tuple(ch[p] for p in (0, 1, 4, 9, 10, 15)))
+        elif ch[2] == 0:
+            tr = ("B2", tuple(ch[p] for p in (0, 2, 1, 3, 5, 8)))
+        elif ch[3] == 0:
+            tr = ("B3", tuple(ch[p] for p in (0, 2, 3, 1, 5, 8)))
+        else:
+            tr = ("B4", tuple(ch[p] for p in (0, 2, 3, 6, 8, 12)))
+        assert len(tr[1]) == 6
+        tree_transcripts.add(tr)
+    assert len(tree_transcripts) == 128
 
     # Pauli left-action sign check at q=3 (Remark 4.2)
     H_r1 = hadamard_S_mat({0, 1}, 3)
@@ -627,8 +752,10 @@ def main() -> None:
 
     print(
         f"[PASS] Two-Seam Bruhat & Queries: exact chart expansion ({checked_entries} dense/formula entries) "
-        f"& Pauli left-action sign, Bruhat double cosets q=2..4 & q=3 codimensions/image=456, "
-        f"interior recovery (6 configurations x 4 seeded instances, q=3..7), single-wire t=2 D_{{2,q}}+2q-1 (5 seeded instances per q=1..7) & q=2 compression (6<7, na=10)."
+        f"& Pauli left-action sign (128x2x64), Bruhat double cosets q=2..4 & joint (r,k) law ({joint_cases} cases q=1..3, q=3 image=456<40320), "
+        f"full-table interior recovery (pred+adapt, 6 configs x 4 seeded instances, q=3..7), "
+        f"single-wire all-t D_{{t,q-1}}+2D_{{t-1,q-1}}+q-1 ({sw_t2_cnt} t=2 q=1..7 + {sw_allt_cnt} t=1..4 q=1..5) "
+        f"& q=2 all-4-S2 minimax DP ((7,16)/(6,10)/(6,10)/(7,12), masks 1/480/480/248, depth-6 tree 128/128)."
     )
 
 

@@ -110,6 +110,8 @@ def dense_weyl_chart(M: list[list[int]], q: int) -> list[list[int]]:
 
 
 def matmul_f2(A: list[list[int]], B: list[list[int]]) -> list[list[int]]:
+    if not A or not B or not B[0]:
+        return [[] for _ in range(len(A))]
     rows = len(A)
     inner = len(B)
     cols = len(B[0])
@@ -219,8 +221,12 @@ def solve_left_inverse_f2(B: list[list[int]]) -> list[list[int]]:
     return [row[m:] for row in A[:m]]
 
 
-def complete_basis_f2(M: list[list[int]]) -> list[list[int]]:
+def complete_basis_f2(M: list[list[int]], q: int | None = None) -> list[list[int]]:
     """Given k x q matrix M of rank k, return A in GL_q(F_2) with M A^-1 = [I_k | 0]."""
+    if not M:
+        if q is None:
+            return []
+        return [[1 if i == j else 0 for j in range(q)] for i in range(q)]
     q = len(M[0])
     rows = [row[:] for row in M]
     for e in range(q):

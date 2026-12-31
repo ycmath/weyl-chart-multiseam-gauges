@@ -1,9 +1,9 @@
 /-
   MultiSeam.MultiSeamExtras — Additional Pure Core Theorems for Companion #17:
-  1. Universal multi-seam parity-kernel obstruction (Theorem 3.2, all q, m, K)
-  2. Unconditional single-wire (mu = 1) shift-fixed collapse for ALL t >= 1 (Theorem 3.3(iii))
-  3. Unconditional affine (t = 1) shift-fixed collapse for ALL S (Theorem 3.3(iii))
-  4. Two-seam Weyl-chart right-action reduction over Int (Proposition 2.1)
+  1. Universal multi-seam parity-kernel obstruction (Theorem 5.2, all q, m, K)
+  2. Unconditional single-wire (mu = 1) shift-fixed collapse for ALL t >= 1 (Theorem 5.3(iii))
+  3. Unconditional affine (t = 1) shift-fixed collapse for ALL S (Theorem 5.3(iii))
+  4. Two-seam Weyl-chart right-action reduction over Int (Proposition 4.1)
 
   Core Lean 4 (v4.35.0) only: 0 mathlib, 0 sorry, 0 native_decide, 0 Classical.choice.
 -/
@@ -13,7 +13,7 @@ namespace MultiSeam.Extras
 
 open MultiSeam.Collapse
 
-/-! ### 1. Universal Multi-Seam Parity Obstruction (Theorem 3.2, all q, m, K) -/
+/-! ### 1. Universal Multi-Seam Parity Obstruction (Theorem 5.2, all q, m, K) -/
 
 inductive SeamWord (q m : Nat) : Type
   | gate : Fin m → SeamWord q m
@@ -685,7 +685,7 @@ theorem t_one_shift_fixed_collapse_all_q {q : Nat} (S a1 a2 aL aV : BV q)
     rw [hPL_eq y, haV, hb, Bool.false_xor, hPV]
   exact ⟨haL, haV, hPL, hPV⟩
 
-/-! ### 3. Exact Two-Seam Weyl Chart & Right-Action Reduction (Proposition 2.1) -/
+/-! ### 3. Exact Two-Seam Weyl Chart & Right-Action Reduction (Proposition 4.1) -/
 
 def weylChart {q : Nat} (M : MatBV q) (u x : BV q) : Int :=
   sumBV q (fun y => pm1 (bdot u (bxor y x)) * M y x)

@@ -20,6 +20,8 @@ from multiseam_common import (
     phase_gate_mat,
     pm1,
     poppar,
+    rank_f2,
+    rm_dim,
     solve_left_inverse_f2,
     symp_H,
     symp_U,
@@ -65,7 +67,17 @@ def main() -> None:
             cnt += left_m3.get(tuple(tuple(r) for r in P), 0)
         assert cnt == loc_quad_3 * pred_idx_3 == 128
 
-    # Degree-3 nonlocal survival vs collapse at q=5, S={0}, t=3
+    # [C14]/[U4] Exact all-degree single-wire s=2 nonlocal index I_nonloc(I, U1, I) = 2^{D_{t-1,q-1}-1-rank(L_{D1})}
+    def anf_from_table_local(tbl: list[int], n_bits: int) -> dict[int, int]:
+        a = tbl[:]
+        for bi in range(n_bits):
+            step = 1 << bi
+            for x_i in range(1 << n_bits):
+                if x_i & step:
+                    a[x_i] ^= a[x_i ^ step]
+        return {s: 1 for s, v in enumerate(a) if v}
+
+    # (a) q=5, t=3, r=0, U1 = CCZ_{0,1,2} (D1 = x1 x2): exact 1,024/2,048 surviving F -> 512 nonlocal classes
     q5 = 5
     H0_5 = hadamard_S_mat({0}, q5)
     U1_ccz = phase_gate_mat(0, {0b00111: 1}, q5)
@@ -73,8 +85,87 @@ def main() -> None:
     F1_gate = phase_gate_mat(0, {0b00111: 1}, q5)
     U1_prime_F1 = phase_gate_mat(0, {0b00111: 1, 0b00110: 1}, q5)
     assert matmul_int(F1_gate, matmul_int(H0_5, matmul_int(U1_prime_F1, matmul_int(H0_5, F1_gate)))) == W_base5
-    U1_prime_F2_phase = {0b00111: 1, 0b11110: 1}
-    assert any(m.bit_count() == 4 for m in U1_prime_F2_phase)
+
+    rm2_4 = low_weight_masks(4, 2)
+    assert len(rm2_4) == 11
+    hi4_3 = [m for m in range(16) if m.bit_count() > 3]
+    D1_ccz = {0b0011: 1}
+    cols_ccz = []
+    for fm in rm2_4:
+        tbl_p = [eval_anf({fm: 1}, z) & eval_anf(D1_ccz, z) for z in range(16)]
+        anf_p = anf_from_table_local(tbl_p, 4)
+        cols_ccz.append([anf_p.get(hm, 0) for hm in hi4_3])
+    rk_ccz = rank_f2([[cols_ccz[c][r] for c in range(len(rm2_4))] for r in range(len(hi4_3))])
+    assert rk_ccz == 1
+    surv_ccz = 0
+    for fbits in range(1 << len(rm2_4)):
+        F_anf = {rm2_4[i]: 1 for i in range(len(rm2_4)) if (fbits >> i) & 1}
+        tbl_p = [eval_anf(F_anf, z) & eval_anf(D1_ccz, z) for z in range(16)]
+        anf_p = anf_from_table_local(tbl_p, 4)
+        if all(m.bit_count() <= 3 for m in anf_p):
+            surv_ccz += 1
+    assert surv_ccz == 1024 == (1 << (len(rm2_4) - rk_ccz))
+    assert surv_ccz // 2 == 512
+
+    # (b) Verify exact [U4] formula across q=4 (t=2, explicit 16x16 matrices) and q=5 (t=3) seeded instances
+    u4_trials = 0
+    for q_u4, t_u4, n_tr in [(4, 2, 12), (5, 3, 10)]:
+        n_u4 = q_u4 - 1
+        H0_u4 = hadamard_S_mat({0}, q_u4)
+        rm_tm1 = low_weight_masks(n_u4, t_u4 - 1)
+        rm_tm1_nz = [m for m in rm_tm1 if m != 0]
+        hi_u4 = [m for m in range(1 << n_u4) if m.bit_count() > t_u4]
+        for tr_i in range(n_tr):
+            a1_u4 = rng.randrange(1 << q_u4)
+            a1Z_u4 = a1_u4 >> 1
+            D1_u4 = {} if tr_i == 0 else {m: 1 for m in rm_tm1 if rng.randrange(2)}
+            R1_u4 = {m: 1 for m in low_weight_masks(n_u4, t_u4) if rng.randrange(2)}
+            P1_u4 = {m << 1: 1 for m in R1_u4}
+            for m in D1_u4:
+                P1_u4[1 | (m << 1)] = 1
+            U1_u4 = phase_gate_mat(a1_u4, P1_u4, q_u4)
+            cols_u4 = []
+            for fm in rm_tm1:
+                tbl_p = [eval_anf({fm: 1}, z) & eval_anf(D1_u4, z) for z in range(1 << n_u4)]
+                anf_p = anf_from_table_local(tbl_p, n_u4)
+                cols_u4.append([anf_p.get(hm, 0) for hm in hi_u4])
+            rk_u4 = rank_f2([[cols_u4[c][r] for c in range(len(rm_tm1))] for r in range(len(hi_u4))])
+            pred_u4 = 1 << (len(rm_tm1) - 1 - rk_u4)
+            assert pred_u4 >= (1 << n_u4)
+            act_u4 = 0
+            for fbits in range(1 << len(rm_tm1_nz)):
+                F_u4 = {rm_tm1_nz[i]: 1 for i in range(len(rm_tm1_nz)) if (fbits >> i) & 1}
+                c_off = eval_anf(F_u4, a1Z_u4)
+                Fp_tbl = [eval_anf(F_u4, z ^ a1Z_u4) ^ c_off for z in range(1 << n_u4)]
+                ph_anf = anf_from_table_local([Fp_tbl[z] & eval_anf(D1_u4, z) for z in range(1 << n_u4)], n_u4)
+                is_val = all(m.bit_count() <= t_u4 for m in ph_anf)
+                if q_u4 == 4:
+                    Fp_anf = anf_from_table_local(Fp_tbl, n_u4)
+                    U0_st = phase_gate_mat(0, {1 | (m << 1): 1 for m in F_u4}, q_u4)
+                    U2_st = phase_gate_mat(0, {1 | (m << 1): 1 for m in Fp_anf}, q_u4)
+                    C0_st = [[v // 2 for v in row] for row in matmul_int(H0_u4, matmul_int(U0_st, H0_u4))]
+                    C2_st = [[v // 2 for v in row] for row in matmul_int(H0_u4, matmul_int(U2_st, H0_u4))]
+                    U1p_st = matmul_int(C0_st, matmul_int(U1_u4, C2_st))
+                    ap_st = next(y for y in range(1 << q_u4) if U1p_st[y][0] != 0)
+                    p_tbl = [1 if U1p_st[x ^ ap_st][x] == -1 else 0 for x in range(1 << q_u4)]
+                    assert all(m.bit_count() <= t_u4 for m in anf_from_table_local(p_tbl, q_u4)) == is_val
+                if is_val:
+                    act_u4 += 1
+            assert act_u4 == pred_u4
+            u4_trials += 1
+
+    # (c) Explicit q=6, r=0, t=4 shifted-product survival witness (deg(F D1) = 5 > 4 yet F(.^e1) D1 == 0)
+    q6 = 6
+    H0_6 = hadamard_S_mat({0}, q6)
+    F6_mask = (1 << 1) | (1 << 2) | (1 << 3)
+    D1_6_mask = (1 << 1) | (1 << 4) | (1 << 5)
+    assert (F6_mask | D1_6_mask).bit_count() == 5 > 4
+    U1_6 = phase_gate_mat(1 << 1, {1 | D1_6_mask: 1}, q6)
+    U0p_6 = phase_gate_mat(0, {1 | F6_mask: 1}, q6)
+    U2p_6 = phase_gate_mat(0, {1 | (1 << 2) | (1 << 3): 1, 1 | F6_mask: 1}, q6)
+    assert matmul_int(U0p_6, matmul_int(H0_6, matmul_int(U1_6, matmul_int(H0_6, U2p_6)))) == matmul_int(
+        H0_6, matmul_int(U1_6, H0_6)
+    )
 
     # 2. Tied pair U H_S U at q=3, S={0,1,2} radical-offset witness
     q_rad = 3
@@ -132,6 +223,46 @@ def main() -> None:
                 sig = (w1, w2, w3)
                 mp_col[sig] = mp_col.get(sig, 0) + 1
         assert set(mp_col.values()) == {1}
+
+    # [U6] 2-word M_3 = {U1 U2, U1 H_S U1 U2} collapse across all 4,096 pairs at q=2, t=2 for all S in 2^{0,1}
+    for S_m3 in [set(), {0}, {1}, {0, 1}]:
+        H_m3 = hadamard_S_mat(S_m3, 2)
+        mp_m3: dict[tuple, int] = {}
+        for _, _, M1 in G2_q2:
+            for _, _, M2 in G2_q2:
+                w2 = matmul_int(M1, M2)
+                w3 = matmul_int(M1, matmul_int(H_m3, w2))
+                sig = (tuple(tuple(r) for r in w2), tuple(tuple(r) for r in w3))
+                mp_m3[sig] = mp_m3.get(sig, 0) + 1
+        assert set(mp_m3.values()) == {1}
+
+    # [C15]/[U5] Exhaustive q=3 check of M_4 universal collapse <=> (t=1 or |S1 & S2| <= 1)
+    subsets3 = [set(c) for k_s in range(4) for c in itertools.combinations(range(3), k_s)]
+    m4_counts: dict[int, int] = {}
+    for t_m4 in (1, 2, 3):
+        col_cnt = 0
+        for S1_m4 in subsets3:
+            H1_m4 = hadamard_S_mat(S1_m4, 3)
+            for S2_m4 in subsets3:
+                H2_m4 = hadamard_S_mat(S2_m4, 3)
+                inter = S1_m4 & S2_m4
+                if t_m4 == 1 or len(inter) <= 1:
+                    col_cnt += 1
+                else:
+                    i_w, j_w = sorted(inter)[:2]
+                    U1_w = phase_gate_mat(0, {(1 << i_w) | (1 << j_w): 1}, 3)
+                    U2_w = phase_gate_mat(0, {}, 3)
+                    V_w = phase_gate_mat((1 << i_w) | (1 << j_w), {0: 1}, 3)
+                    U1p_w = matmul_int(U1_w, phase_gate_mat(0, {0: 1, 1 << i_w: 1, 1 << j_w: 1}, 3))
+                    U2p_w = matmul_int(V_w, U2_w)
+                    assert U1p_w != U1_w and U2p_w != U2_w
+                    assert matmul_int(U1p_w, matmul_int(H1_m4, U2p_w)) == matmul_int(U1_w, matmul_int(H1_m4, U2_w))
+                    assert matmul_int(U1p_w, matmul_int(H2_m4, U2p_w)) == matmul_int(U1_w, matmul_int(H2_m4, U2_w))
+                    assert matmul_int(U1p_w, matmul_int(H1_m4, matmul_int(U1p_w, U2p_w))) == matmul_int(
+                        U1_w, matmul_int(H1_m4, matmul_int(U1_w, U2_w))
+                    )
+        m4_counts[t_m4] = col_cnt
+    assert m4_counts == {1: 64, 2: 54, 3: 54}
 
     mp_outer: dict[tuple, int] = {}
     for _, _, M1 in G2_q2:
@@ -330,12 +461,99 @@ def main() -> None:
                     rec_anfs[j][mask] = 1
     assert rec_anfs == [g[1] for g in lib_gates]
 
+    # [U6] Augmented-rank rectangular peeling (K=5 mixed words with 1 dependent row + pinned U0 r0=1 -> m_lib-r0=3 mixed rows)
+    rect_words = [
+        [0, 1, 2],
+        [1, 2, 3, 1, 1],
+        [0, 2, 3],
+        [0, 1, 3],
+        [0, 1, 2, 0, 2, 3],  # dependent on rows 0 and 2 (parity = [0,1,0,1])
+    ]
+    aug_rows_all = [[1, 0, 0, 0]] + [[sum(1 for g in w if g == j) & 1 for j in range(m_u)] for w in rect_words]
+    assert rank_f2(aug_rows_all) == m_u
+    # Greedily select m_lib - r0 = 3 independent mixed rows augmenting pinned U0 ([1,0,0,0])
+    sel_basis = [[1, 0, 0, 0]]
+    sel_words: list[list[int]] = []
+    for w_cand, row_cand in zip(rect_words, aug_rows_all[1:]):
+        if rank_f2(sel_basis + [row_cand]) > len(sel_basis):
+            sel_basis.append(row_cand)
+            sel_words.append(w_cand)
+        if len(sel_basis) == m_u:
+            break
+    assert len(sel_words) == m_u - 1 == 3
+    B_aug_inv = solve_left_inverse_f2(sel_basis)
+    assert matmul_f2(B_aug_inv, sel_basis) == [[1 if i == j else 0 for j in range(m_u)] for i in range(m_u)]
+    aug_shifts = [a0_rec]
+    aug_anfs = [P0_rec_anf]
+    aug_word_list = [[0]] + sel_words
+    for w in sel_words:
+        U_up = [[1 if i == j else 0 for j in range(N_u)] for i in range(N_u)]
+        for g_idx in w:
+            U_up = matmul_int(lib_gates[g_idx][2], U_up)
+        Wp_mat = matmul_int(U_up, matmul_int(H_u, U0_mat))
+        K_Wp = dense_weyl_chart(Wp_mat, q_u)
+
+        def K_UH_aug(u: int, x: int) -> int:
+            return pm1(P0_rec_vals[x ^ a0_rec] ^ poppar(u & a0_rec)) * K_Wp[u][x ^ a0_rec]
+
+        wS_star = next(wS for wS in range(4) if K_UH_aug(wS, 0) != 0)
+        sgn0 = 0 if K_UH_aug(wS_star, 0) > 0 else 1
+        Ap = 0
+        for r_i in (0, 1):
+            bit_r = ((0 if K_UH_aug(wS_star ^ (1 << r_i), 1 << r_i) > 0 else 1) ^ sgn0) ^ ((wS_star >> r_i) & 1) ^ 1
+            if bit_r:
+                Ap |= 1 << r_i
+        for r_i in (2, 3):
+            if (0 if K_UH_aug(wS_star ^ (1 << r_i), 0) > 0 else 1) ^ sgn0:
+                Ap |= 1 << r_i
+        Qp_vals: dict[int, int] = {}
+        for xZ in (0, 4, 8, 12):
+            unchirped = [pm1(poppar(wS & (Ap & 3))) * K_UH_aug(wS, xZ) for wS in range(4)]
+            for yS in range(4):
+                w_sum = sum(unchirped[wS] * pm1(poppar(wS & yS)) for wS in range(4))
+                Qp_vals[yS | xZ] = 0 if w_sum > 0 else 1
+        aug_shifts.append(Ap)
+        aug_anfs.append(moebius_from_ball(Qp_vals, masks_u))
+
+    rec_shifts_aug = [0] * m_u
+    for j in range(m_u):
+        val = 0
+        for p in range(m_u):
+            if B_aug_inv[j][p]:
+                val ^= aug_shifts[p]
+        rec_shifts_aug[j] = val
+    assert rec_shifts_aug == [g[0] for g in lib_gates]
+
+    rec_anfs_aug: list[dict[int, int]] = [{} for _ in range(m_u)]
+    for d in range(t_u, -1, -1):
+        res_anfs_aug = []
+        for p, w in enumerate(aug_word_list):
+            pref_shift = 0
+            acc_vals = {x: eval_anf(aug_anfs[p], x) for x in range(N_u)}
+            for g_idx in w:
+                for x in range(N_u):
+                    acc_vals[x] ^= eval_anf(rec_anfs_aug[g_idx], x ^ pref_shift)
+                pref_shift ^= rec_shifts_aug[g_idx]
+            res_anfs_aug.append(moebius_from_ball(acc_vals, masks_u))
+        for mask in masks_u:
+            if mask.bit_count() != d:
+                continue
+            for j in range(m_u):
+                c_bit = 0
+                for p in range(m_u):
+                    if B_aug_inv[j][p]:
+                        c_bit ^= res_anfs_aug[p].get(mask, 0)
+                if c_bit:
+                    rec_anfs_aug[j][mask] = 1
+    assert rec_anfs_aug == [g[1] for g in lib_gates]
+
     print(
         f"[PASS] Nonlocal Multi-Seam & Tied Collapse: s=3 full-seam indices {expected_s3_full}, "
         f"q=3 S={{0}} s=3 arbitrary-interior uniform index 16 (quad-quotient fiber 128), "
-        f"q=5 t=3 degree-3 collapse witness, q=3 radical-offset tied-pair (2 vs 4), "
-        f"q=2 t=2 all 4,096 pairs (8/4, 1/{{1,2}}, 1, 64), R_Z/mu=1(t=3)/non-commuting C_L*U2*C_R regressions, "
-        f"and m_lib=4 q=4 t=3 full anchorless tied-library seam-peeling reconstruction."
+        f"all-degree s=2 index formula ({u4_trials} q=4,5 trials, q=5 t=3 CCZ 1024/2048->512 classes, q=6 t=4 shifted survival witness), "
+        f"q=3 radical-offset tied-pair (2 vs 4), q=2 t=2 all 4,096 pairs (8/4, 1/{{1,2}}, 1, 2-word M3=1, 64), "
+        f"q=3 M4 threshold ({m4_counts[1]}/64 at t=1, {m4_counts[2]}/64 at t=2,3), "
+        f"R_Z/mu=1(t=3)/non-commuting C_L*U2*C_R regressions, and m_lib=4 q=4 t=3 anchorless square + augmented-rank (K=5->3 mixed rows) seam-peeling."
     )
 
 

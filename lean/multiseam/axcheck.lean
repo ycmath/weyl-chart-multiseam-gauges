@@ -59,7 +59,7 @@ import MultiSeam
 #print axioms MultiSeam.F2Gaussian.gaussian_rank_factorization
 #print axioms MultiSeam.F2Gaussian.all_mat_in_GL_sumset
 
--- MultiSeam.Collapse (65 theorems)
+-- MultiSeam.Collapse (67 theorems)
 #print axioms MultiSeam.Collapse.pm1_xor
 #print axioms MultiSeam.Collapse.pm1_sq
 #print axioms MultiSeam.Collapse.pm1_inj
@@ -125,6 +125,8 @@ import MultiSeam
 #print axioms MultiSeam.Collapse.cnotMat_symm
 #print axioms MultiSeam.Collapse.hadamard_wire_cz_all_q
 #print axioms MultiSeam.Collapse.outer_tied_two_seam_gauge_all_q
+#print axioms MultiSeam.Collapse.m2_unique_all_q
+#print axioms MultiSeam.Collapse.m3_two_word_unique_all_q
 
 -- MultiSeam.Extras (6 theorems)
 #print axioms MultiSeam.Extras.execSeamWord_flipSign_all_q_m

@@ -776,7 +776,7 @@ theorem untied_seam_gauge_action_all_q {q : Nat} (S a1 a2 u v : BV q) (σ : Bool
     _ = matMulBV U1 (matMulBV (hadamardSet S) U2) := by
           rw [hRRinv, matMulBV_id_left]
 
-/-- Exact witness of non-power-of-2 nonlocal gauge at q=2, s=3, t=2 (Theorem 3.1):
+/-- Exact witness of non-power-of-2 nonlocal gauge at q=2, s=3, t=2 (Theorem 5.1(iv)):
     For 3-seam skeleton U0 H_{0,1} U1 H_{0,1} U2 H_{0,1} U3 = H_{0,1}^3 (with S = {0, 1}),
     all three interior G_2 tuples (I,I,I,I), (CZ,I,CZ,I), and (I,CZ,I,CZ) produce the exact
     same 3-seam operator H_{0,1}^3 AND lie in 3 genuinely distinct nonlocal orbits modulo
@@ -1494,5 +1494,130 @@ theorem outer_tied_two_seam_gauge_all_q {q : Nat} {r s : Fin q} (hne : r ≠ s)
             simp only [matMulBV_assoc]
       _ = matMulBV U1 (matMulBV HS (matMulBV U2 (matMulBV HS U1))) := by
             rw [hQQ, matMulBV_id_left]
+
+/-! ### 8. Anchorless 2-Gate Tied Menus M_2 and 2-Word M_3 Collapse (Theorem 5.4(i), All q) -/
+
+/-- Anchorless 2-Gate Collapse for Menu M_2 = {U1 H_S U2, U1 H_S U2 H_S U1} (all q, all S, all degrees):
+    If (U1', U2') and (U1, U2) share both U1 H_S U2 and U1 H_S U2 H_S U1,
+    then (U1', U2') = (U1, U2) uniquely with zero residual sign ambiguity. -/
+theorem m2_unique_all_q {q : Nat} (S a1 a1' a2 a2' : BV q) (P1 P1' P2 P2' : BV q → Bool)
+    (h1 : matMulBV (phaseGate a1' P1') (matMulBV (hadamardSet S) (phaseGate a2' P2')) =
+          matMulBV (phaseGate a1 P1) (matMulBV (hadamardSet S) (phaseGate a2 P2)))
+    (h2 : matMulBV (phaseGate a1' P1')
+            (matMulBV (hadamardSet S)
+              (matMulBV (phaseGate a2' P2') (matMulBV (hadamardSet S) (phaseGate a1' P1')))) =
+          matMulBV (phaseGate a1 P1)
+            (matMulBV (hadamardSet S)
+              (matMulBV (phaseGate a2 P2) (matMulBV (hadamardSet S) (phaseGate a1 P1))))) :
+    (a1' = a1 ∧ ∀ x, P1' x = P1 x) ∧ (a2' = a2 ∧ ∀ x, P2' x = P2 x) := by
+  let U1 := phaseGate a1 P1
+  let U1' := phaseGate a1' P1'
+  let U2 := phaseGate a2 P2
+  let U2' := phaseGate a2' P2'
+  let HS := hadamardSet S
+  let W1 := matMulBV U1 (matMulBV HS U2)
+  have hW1_eq : matMulBV U1' (matMulBV HS U2') = W1 := h1
+  have h2' : matMulBV W1 (matMulBV HS U1') = matMulBV W1 (matMulBV HS U1) := by
+    have hL : matMulBV U1' (matMulBV HS (matMulBV U2' (matMulBV HS U1'))) =
+              matMulBV (matMulBV U1' (matMulBV HS U2')) (matMulBV HS U1') := by
+      simp only [matMulBV_assoc]
+    have hR : matMulBV U1 (matMulBV HS (matMulBV U2 (matMulBV HS U1))) =
+              matMulBV W1 (matMulBV HS U1) := by
+      dsimp [W1]; simp only [matMulBV_assoc]
+    rw [hL, hR, hW1_eq] at h2; exact h2
+  let L := matMulBV HS (transBV W1)
+  have hLW1 : matMulBV L (matMulBV W1 HS) =
+      smulMatBV ((2 : Int) ^ weightBV q S * (2 : Int) ^ weightBV q S) (idBV q) := by
+    have hW1T : transBV W1 = matMulBV (transBV U2) (matMulBV HS (transBV U1)) := by
+      dsimp [W1]; rw [transBV_mul, transBV_mul, hadamardSet_symm, matMulBV_assoc]
+    have hWTW : matMulBV (transBV W1) W1 = smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := by
+      rw [hW1T]; dsimp [W1]
+      calc matMulBV (matMulBV (transBV U2) (matMulBV HS (transBV U1))) (matMulBV U1 (matMulBV HS U2))
+          = matMulBV (transBV U2) (matMulBV HS (matMulBV (matMulBV (transBV U1) U1) (matMulBV HS U2))) := by
+              simp only [matMulBV_assoc]
+        _ = matMulBV (transBV U2) (matMulBV (matMulBV HS HS) U2) := by
+              rw [phaseGate_unitary_left, matMulBV_id_left]; simp only [matMulBV_assoc]
+        _ = smulMatBV ((2 : Int) ^ weightBV q S) (matMulBV (transBV U2) U2) := by
+              rw [hadamardSet_sq_all_q, matMulBV_smul_left, matMulBV_id_left, matMulBV_smul_right]
+        _ = smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := by rw [phaseGate_unitary_left]
+    dsimp [L]
+    calc matMulBV (matMulBV HS (transBV W1)) (matMulBV W1 HS)
+        = matMulBV HS (matMulBV (matMulBV (transBV W1) W1) HS) := by simp only [matMulBV_assoc]
+      _ = smulMatBV ((2 : Int) ^ weightBV q S) (matMulBV HS HS) := by
+            rw [hWTW, matMulBV_smul_left, matMulBV_id_left, matMulBV_smul_right]
+      _ = smulMatBV ((2 : Int) ^ weightBV q S * (2 : Int) ^ weightBV q S) (idBV q) := by
+            rw [hadamardSet_sq_all_q]; funext y x; dsimp [smulMatBV]; rw [Int.mul_assoc]
+  have h1c := congrArg (matMulBV L) h2'
+  rw [← matMulBV_assoc L W1, ← matMulBV_assoc (matMulBV L W1) HS,
+      ← matMulBV_assoc L W1, ← matMulBV_assoc (matMulBV L W1) HS] at h1c
+  have hLW1' : matMulBV (matMulBV L W1) HS =
+      smulMatBV ((2 : Int) ^ weightBV q S * (2 : Int) ^ weightBV q S) (idBV q) := by
+    rw [matMulBV_assoc L W1 HS]; exact hLW1
+  rw [hLW1', matMulBV_smul_left, matMulBV_smul_left, matMulBV_id_left, matMulBV_id_left] at h1c
+  have hne : (2 : Int) ^ weightBV q S * (2 : Int) ^ weightBV q S ≠ 0 :=
+    Int.mul_ne_zero (pow2_ne_zero _) (pow2_ne_zero _)
+  have hU1_eq : U1' = U1 := smulMatBV_inj hne h1c
+  have hU1_pair : a1' = a1 ∧ ∀ x, P1' x = P1 x := phaseGate_inj hU1_eq
+  have hU2_eq : U2' = U2 := by
+    change matMulBV U1' (matMulBV HS U2') = matMulBV U1 (matMulBV HS U2) at h1
+    rw [hU1_eq] at h1
+    have hL2 := congrArg (matMulBV (matMulBV HS (transBV U1))) h1
+    have hStep : matMulBV (matMulBV HS (transBV U1)) (matMulBV U1 HS) =
+        smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := by
+      calc matMulBV (matMulBV HS (transBV U1)) (matMulBV U1 HS)
+          = matMulBV HS (matMulBV (matMulBV (transBV U1) U1) HS) := by simp only [matMulBV_assoc]
+        _ = matMulBV HS HS := by rw [phaseGate_unitary_left, matMulBV_id_left]
+        _ = smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := hadamardSet_sq_all_q q S
+    rw [← matMulBV_assoc _ U1, ← matMulBV_assoc _ HS,
+        ← matMulBV_assoc _ U1, ← matMulBV_assoc _ HS] at hL2
+    have hStep' : matMulBV (matMulBV (matMulBV HS (transBV U1)) U1) HS =
+        smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := by
+      rw [matMulBV_assoc (matMulBV HS (transBV U1)) U1 HS]; exact hStep
+    rw [hStep', matMulBV_smul_left, matMulBV_smul_left, matMulBV_id_left, matMulBV_id_left] at hL2
+    exact smulMatBV_inj (pow2_ne_zero _) hL2
+  exact ⟨hU1_pair, phaseGate_inj hU2_eq⟩
+
+/-- Anchorless 2-Gate Collapse for 2-Word Menu M_3 = {U1 U2, U1 H_S U1 U2} (all q, all S, all degrees):
+    If (U1', U2') and (U1, U2) share U1 U2 and U1 H_S U1 U2 (without requiring U1 H_S U2),
+    then (U1', U2') = (U1, U2) uniquely with zero residual sign ambiguity. -/
+theorem m3_two_word_unique_all_q {q : Nat} (S a1 a1' a2 a2' : BV q) (P1 P1' P2 P2' : BV q → Bool)
+    (hpure : matMulBV (phaseGate a1' P1') (phaseGate a2' P2') =
+             matMulBV (phaseGate a1 P1) (phaseGate a2 P2))
+    (hshift : matMulBV (phaseGate a1' P1')
+                (matMulBV (hadamardSet S) (matMulBV (phaseGate a1' P1') (phaseGate a2' P2'))) =
+              matMulBV (phaseGate a1 P1)
+                (matMulBV (hadamardSet S) (matMulBV (phaseGate a1 P1) (phaseGate a2 P2)))) :
+    (a1' = a1 ∧ ∀ x, P1' x = P1 x) ∧ (a2' = a2 ∧ ∀ x, P2' x = P2 x) := by
+  let U1 := phaseGate a1 P1
+  let U1' := phaseGate a1' P1'
+  let U2 := phaseGate a2 P2
+  let U2' := phaseGate a2' P2'
+  let HS := hadamardSet S
+  let W2 := matMulBV U1 U2
+  have hW2T : matMulBV W2 (transBV W2) = idBV q := by
+    dsimp [W2]; rw [transBV_mul]
+    calc matMulBV (matMulBV U1 U2) (matMulBV (transBV U2) (transBV U1))
+        = matMulBV U1 (matMulBV (matMulBV U2 (transBV U2)) (transBV U1)) := by simp only [matMulBV_assoc]
+      _ = matMulBV U1 (transBV U1) := by rw [phaseGate_unitary_right, matMulBV_id_left]
+      _ = idBV q := phaseGate_unitary_right a1 P1
+  change matMulBV U1' (matMulBV HS (matMulBV U1' U2')) = matMulBV U1 (matMulBV HS W2) at hshift
+  rw [hpure] at hshift
+  have hR := congrArg (fun M => matMulBV M (matMulBV (transBV W2) HS)) hshift
+  have hCancel : matMulBV (matMulBV HS W2) (matMulBV (transBV W2) HS) =
+      smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := by
+    calc matMulBV (matMulBV HS W2) (matMulBV (transBV W2) HS)
+        = matMulBV HS (matMulBV (matMulBV W2 (transBV W2)) HS) := by simp only [matMulBV_assoc]
+      _ = matMulBV HS HS := by rw [hW2T, matMulBV_id_left]
+      _ = smulMatBV ((2 : Int) ^ weightBV q S) (idBV q) := hadamardSet_sq_all_q q S
+  rw [matMulBV_assoc U1' (matMulBV HS W2), matMulBV_assoc U1 (matMulBV HS W2),
+      hCancel, matMulBV_smul_right, matMulBV_smul_right, matMulBV_id_right, matMulBV_id_right] at hR
+  have hU1_eq : U1' = U1 := smulMatBV_inj (pow2_ne_zero _) hR
+  have hU2_eq : U2' = U2 := by
+    change matMulBV U1' U2' = matMulBV U1 U2 at hpure
+    rw [hU1_eq] at hpure
+    have hL := congrArg (matMulBV (transBV U1)) hpure
+    rw [← matMulBV_assoc, ← matMulBV_assoc, phaseGate_unitary_left, matMulBV_id_left, matMulBV_id_left] at hL
+    exact hL
+  exact ⟨phaseGate_inj hU1_eq, phaseGate_inj hU2_eq⟩
 
 end MultiSeam.Collapse

@@ -118,6 +118,8 @@
 'MultiSeam.Collapse.cnotMat_symm' depends on axioms: [propext, Quot.sound]
 'MultiSeam.Collapse.hadamard_wire_cz_all_q' depends on axioms: [propext, Quot.sound]
 'MultiSeam.Collapse.outer_tied_two_seam_gauge_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.m2_unique_all_q' depends on axioms: [propext, Quot.sound]
+'MultiSeam.Collapse.m3_two_word_unique_all_q' depends on axioms: [propext, Quot.sound]
 'MultiSeam.Extras.execSeamWord_flipSign_all_q_m' depends on axioms: [propext, Quot.sound]
 'MultiSeam.Extras.parity_kernel_obstruction_all_m' depends on axioms: [propext, Quot.sound]
 'MultiSeam.Extras.mu_one_shift_fixed_collapse_all_q_t' depends on axioms: [propext, Quot.sound]
